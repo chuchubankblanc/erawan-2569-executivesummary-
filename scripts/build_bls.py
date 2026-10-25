@@ -235,10 +235,11 @@ def main():
     for u in sorted({k[0] for k in tot}, key=lambda u: -tot[(u, 'req')]):
         print(f"  {u}: ครบ {tot[(u, 'filled')] / tot[(u, 'req')]:.1%} ({tot[(u, 'req')]:,} ช่องที่ต้องกรอก)")
     if a.cases_xlsx:
-        with pd.ExcelWriter(a.cases_xlsx) as xw:
+        with pd.ExcelWriter(a.cases_xlsx, engine='openpyxl') as xw:
             pd.DataFrame(rows_out).to_excel(xw, sheet_name='เคสที่ต้องแก้', index=False)
             ex = pd.DataFrame(examples).drop(columns=['id']).rename(columns={'id_full': 'เลขปฏิบัติการ'})
             ex.to_excel(xw, sheet_name='ตัวอย่างดีสุด-แย่สุด', index=False)
+            highlight_errors(xw.sheets['เคสที่ต้องแก้'], list(pd.DataFrame(rows_out).columns))
         print('wrote', a.cases_xlsx, len(rows_out), 'rows')
     if a.per_unit_dir:
         write_per_unit(Path(a.per_unit_dir), rows_out, level_rows, fields, errors, good_rows)
@@ -299,12 +300,50 @@ def write_per_unit(folder, rows_out, level_rows, fields, errors, good_rows):
                     ws.column_dimensions['A'].width = 52
                     for c in 'BCD':
                         ws.column_dimensions[c].width = 16
+                    # กลุ่ม data error ในชีตสรุปเป็นสีเหลือง
+                    on = False
+                    for row in ws.iter_rows():
+                        head = str(row[0].value or '')
+                        if head == 'data error':
+                            on = True
+                        elif head == '' or head.startswith('หมายเหตุ'):
+                            on = False
+                        if on:
+                            for c in row:
+                                c.fill = YELLOW
                     continue
                 ws.freeze_panes = 'A2'
                 ws.auto_filter.ref = ws.dimensions
-                for i, col in enumerate(df.drop(columns=['หน่วย']).columns, 1):
+                cols = list(df.drop(columns=['หน่วย']).columns)
+                for i, col in enumerate(cols, 1):
                     ws.column_dimensions[get_column_letter(i)].width = 60 if col in ('ช่องที่ไม่บันทึก', 'data error') else 36 if col == 'โรงพยาบาลที่นำส่ง' else 18
+                highlight_errors(ws, cols)
+                if name == 'ลงระดับหน่วยผิด':   # ทั้งชีตเป็น data error
+                    ws.sheet_properties.tabColor = 'F2C200'
+                    for row in ws.iter_rows():
+                        for c in row:
+                            c.fill = YELLOW
         print('wrote', path.name, len(gu), 'complete,', len(cu), 'to fix,', len(lu), 'level rows')
+
+
+def _yellow():
+    from openpyxl.styles import PatternFill
+    return PatternFill('solid', start_color='FFF2A8', end_color='FFF2A8')
+
+
+YELLOW = _yellow()
+
+
+def highlight_errors(ws, cols):
+    """แถวที่มี data error เป็นพื้นสีเหลือง (หัวคอลัมน์ data error ก็เหลือง)"""
+    if 'data error' not in cols:
+        return
+    j = cols.index('data error')
+    ws.cell(row=1, column=j + 1).fill = YELLOW
+    for row in ws.iter_rows(min_row=2):
+        if row[j].value not in (None, ''):
+            for c in row:
+                c.fill = YELLOW
 
 
 ERRORS_LABEL = [(k, lb) for k, lb, _ in ERRORS]
