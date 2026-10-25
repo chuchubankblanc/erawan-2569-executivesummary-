@@ -11,7 +11,10 @@
   const tipEl = $('zx-tip');
   let unit = 'all';
   let zone = 'all';
-  let F = [], E = [], LV = [], META = [], GEO = [];
+  let F = [], E = [], LV = [], META = [], GEO = [], EX = [];
+  let exUnit = null;
+  const TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const thDate = (s) => { const [d, t] = s.split(' '); const [y, m, dd] = d.split('-'); return +dd + ' ' + TH[+m - 1] + ' ' + String((+y + 543) % 100) + ' · ' + t + ' น.'; };
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -365,6 +368,67 @@
     });
   }
 
+  /* example cases: three most complete and three least complete closed cases per unit */
+  function renderExamples() {
+    const units = [...new Set(EX.map((e) => e.unit))];
+    const rank = new Map(ranking().map((x) => [x.u, x.score]));
+    units.sort((a, b) => (a === EBENCH) - (b === EBENCH) || (rank.get(b) || 0) - (rank.get(a) || 0));
+    if (unit !== 'all' && units.includes(unit)) exUnit = unit;
+    if (!exUnit || !units.includes(exUnit)) exUnit = units[0];
+    const chips = $('bx-ex-units');
+    chips.replaceChildren();
+    units.forEach((u) => {
+      const b = el('button', null, u === EBENCH ? 'ศูนย์เอราวัณ (เทียบ)' : short(u));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(u === exUnit));
+      b.addEventListener('click', () => { exUnit = u; renderExamples(); });
+      chips.appendChild(b);
+    });
+    $('bx-ex-h').textContent = 'ตัวอย่างเคส · ' + (exUnit === EBENCH ? 'ศูนย์เอราวัณ (เกณฑ์เทียบ)' : exUnit);
+    const no = (v, txt) => (v === '' || v == null ? el('span', 'no', txt || 'ไม่บันทึก') : null);
+    const card = (e) => {
+      const c = el('div', 'bx-card');
+      const top = el('div', 'top');
+      const v = e.req ? e.filled / e.req : 0;
+      const sc = el('span', 'sc', e.filled + '/' + e.req + ' ช่อง');
+      sc.style.background = okColor(v);
+      sc.style.color = '#15201b';
+      top.append(el('b', null, thDate(e.date)), el('span', 'id', e.id), el('span', null, 'เขต' + e.district + (e.tambon && e.tambon !== '0' ? ' · ' + e.tambon : '')),
+        el('span', null, (e.outcome || 'ไม่บันทึกผล') + (e.combo ? ' · ' + e.combo : '')), sc);
+      c.appendChild(top);
+      const tl = el('div', 'bx-tl');
+      [['สั่งการ', e.t_dispatch, null, true], ['ออกจากฐาน', e.t_depart, e.km_out], ['ถึงที่เกิดเหตุ', e.t_scene, e.km_scene], ['ถึงโรงพยาบาล', null, e.km_hosp], ['กลับถึงฐาน', e.t_back, e.km_back]].forEach(([lb, t, km, auto]) => {
+        const d = el('div', auto ? 'auto' : null);
+        d.appendChild(el('span', null, lb + (auto ? ' (อัตโนมัติ)' : '')));
+        if (t !== null) d.appendChild(t ? el('b', null, t) : el('span', 'no', 'เวลา: ไม่บันทึก'));
+        if (km !== null && km !== undefined) d.appendChild(km !== '' ? el('span', 'km', 'ไมล์ ' + fmt(km)) : el('span', 'no', 'ไมล์: ไม่บันทึก'));
+        tl.appendChild(d);
+      });
+      c.appendChild(tl);
+      if (e.outcome === 'พบเหตุ') {
+        const pt = el('div', 'bx-pt');
+        [['อายุ', e.age], ['เพศ', e.sex], ['ผลการดูแล', e.care], ['รพ.', e.hosp]].forEach(([lb, val]) => {
+          const s1 = el('span'); s1.append(document.createTextNode(lb + ' ')); s1.appendChild(no(val) || el('b', null, val)); pt.appendChild(s1);
+        });
+        c.appendChild(pt);
+      }
+      const tags = el('div', 'bx-tags');
+      (e.missing ? e.missing.split(' | ') : []).forEach((m) => tags.appendChild(el('span', null, 'ขาด: ' + m)));
+      (e.errors ? e.errors.split(' | ') : []).forEach((m) => tags.appendChild(el('span', 'e', m)));
+      if (tags.childNodes.length) c.appendChild(tags);
+      return c;
+    };
+    ['best', 'worst'].forEach((k) => {
+      const box = $(k === 'best' ? 'bx-ex-good' : 'bx-ex-bad');
+      box.replaceChildren();
+      EX.filter((e) => e.unit === exUnit && e.kind === k).sort((a, b) => a.i - b.i).forEach((e) => box.appendChild(card(e)));
+    });
+    const empty = META.find((m) => m.kind === 'empty' && m.key === exUnit);
+    $('bx-ex-note').textContent = 'เลือกจากทั้งปีงบ ทั้ง กทม. · “ขาดมากที่สุด” เลือกจากเคสที่ลงผลปฏิบัติงานแล้ว (ปิดงานแล้ว) เพื่อไม่ให้เคสที่ยังไม่ปิดงานตอนดึงข้อมูลมาเป็นตัวอย่าง' +
+      (empty && +empty.n ? ' · นอกจากนี้มีเคสที่ว่างทุกช่อง ' + fmt(+empty.n) + ' เคส (อาจเป็นการสั่งการที่ยกเลิก)' : '') +
+      ' · เลขปฏิบัติการปิด 2 หลักท้าย เลขเต็มอยู่ในไฟล์ Excel สำหรับผู้นำเสนอ · เวลาสั่งการบันทึกอัตโนมัติโดยศูนย์สั่งการ';
+  }
+
   function renderFlow() {
     const tb = $('bx-flow').tBodies[0];
     tb.replaceChildren();
@@ -384,10 +448,16 @@
     if (ds.some((d) => d.status !== 'ok')) { err.hidden = ds.some((d) => d.status === 'loading'); return; }
     err.hidden = true;
     [F, E, LV, META, GEO] = ds.map((d) => d.data);
+    // example cases are case-level data: published only where the page is private, so the section hides without them
+    const ex = dash.data('examples');
+    EX = ex.status === 'ok' ? ex.data : [];
+    $('bx-ex-box').hidden = !EX.length;
+    $('bx-ex-sec').hidden = !EX.length;
     renderSide();
     renderPraise();
     renderKpis();
     renderHeat();
+    renderExamples();
     renderArea();
     renderLevels();
     renderErrors();

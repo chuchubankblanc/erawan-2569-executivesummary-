@@ -108,17 +108,19 @@ def main():
 
     fields, errors, levels = Counter(), Counter(), Counter()
     rows_out = []
+    cand = {}   # หน่วย -> เคสทั้งหมด สำหรับเลือกตัวอย่างดีสุด/แย่สุด
     for r in bls.to_dict('records'):
         z = int(r['zone'])
         d = clean(r['amphoe']).removeprefix('เขต') if z else 'ไม่ระบุพื้นที่'
         u = r['u']
         found = clean(r['outcome']) == 'พบเหตุ'
         tx = found and clean(r['care']) not in NO_TX
-        miss = []
+        miss, req = [], 0
         for key, col, label, _, scope in FIELDS:
             if scope == 'found' and not found or scope == 'tx' and not tx:
                 continue
             ok = not blank(r[col])
+            req += 1
             fields[(u, z, d, key, 'req')] += 1
             fields[(u, z, d, key, 'filled')] += ok
             if not ok:
@@ -147,6 +149,7 @@ def main():
             backward(td, tp) or backward(tp, ts) or backward(ts, tb) or (tp is None and backward(td, ts)))
         age = num(r['age'])
         chk('age110', age is not None, age is not None and age > 110)
+        cand.setdefault(u, []).append(((req - len(miss)) / req, len(errs), req, r, miss, errs, (td, tp, ts, tb), km))
         if a.cases_xlsx and (miss or errs):
             rows_out.append({'เลขปฏิบัติการ': r['id'], 'วัน-เวลารับแจ้ง': r['dtp'], 'หน่วย': u, 'รถ': clean(r['รถที่ออกปฏิบัติการ']),
                              'โซน': z or '', 'เขต': d, 'แขวง': clean(r['tambon']), 'ผลการปฏิบัติงาน': clean(r['outcome']),
@@ -161,6 +164,31 @@ def main():
         if lv != 'Basic' and not (u == ALS_OK and lv == 'Advance'):
             errors[(u, z, d, 'level', 'n')] += 1
 
+    # ตัวอย่างเคส: บันทึกครบที่สุด 3 เคส (ไม่มี error, ช่องที่ต้องบันทึกมากที่สุดก่อน) และขาดมากที่สุด 3 เคส
+    hm = lambda t: '' if t is None else f'{int(t * 1440) // 60:02d}:{int(t * 1440) % 60:02d}'
+    examples, empty = [], {}
+    for u, cs in cand.items():
+        best = sorted(cs, key=lambda c: (-c[0], c[1], -c[2], -c[3]['dtp'].timestamp()))[:3]
+        # เคสที่ว่างทุกช่องอาจเป็นการสั่งการที่ยกเลิก นับแยกไว้
+        empty[u] = sum(1 for c in cs if c[0] == 0)
+        # เลือกจากเคสที่ลงผลปฏิบัติงานแล้ว (ปิดงานแล้ว) เพื่อไม่ให้เคสที่ยังไม่ปิดงานตอนดึงไฟล์มาเป็นตัวอย่าง
+        pool = [c for c in cs if not blank(c[3]['outcome'])] or [c for c in cs if c[0] > 0] or cs
+        worst = sorted(pool, key=lambda c: (c[0], -c[1], -c[2], -c[3]['dtp'].timestamp()))[:3]
+        for kind, picks in (('best', best), ('worst', worst)):
+            for i, (score, nerr, req, r, miss, errs, times, km) in enumerate(picks):
+                cid = clean(r['id'])
+                combo = '' if any(blank(r[k]) for k in ('code', 'color', 'grade')) else clean(r['code']) + clean(r['color']) + clean(r['grade'])
+                examples.append({
+                    'unit': u, 'kind': kind, 'i': i + 1, 'id': cid[:-2] + 'xx', 'id_full': cid,
+                    'date': r['dtp'].strftime('%Y-%m-%d %H:%M'), 'district': 'ไม่ระบุ' if blank(r['amphoe']) else clean(r['amphoe']).removeprefix('เขต'),
+                    'tambon': clean(r['tambon']).removeprefix('แขวง'), 'outcome': '' if blank(r['outcome']) else clean(r['outcome']),
+                    'combo': combo, 'level': r['lvl'],
+                    't_dispatch': hm(times[0]), 't_depart': hm(times[1]), 't_scene': hm(times[2]), 't_back': hm(times[3]),
+                    'km_out': km[0] or '', 'km_scene': km[1] or '', 'km_hosp': km[2] or '', 'km_back': km[3] or '',
+                    'age': '' if blank(r['age']) else clean(r['age']), 'sex': '' if blank(r['sex']) else clean(r['sex']),
+                    'care': '' if blank(r['care']) else clean(r['care']), 'hosp': '' if blank(r['hosp']) else clean(r['hosp']),
+                    'req': req, 'filled': req - len(miss), 'missing': ' | '.join(miss), 'errors': ' | '.join(errs)})
+
     def pivot(counter, keys, measures):
         acc = {}
         for k, n in counter.items():
@@ -173,10 +201,12 @@ def main():
 
     dump('fields.json', pivot(fields, ['unit', 'zone', 'district', 'field'], ['req', 'filled']))
     dump('errors.json', pivot(errors, ['unit', 'zone', 'district', 'err'], ['n', 'base']))
+    dump('examples.json', [{k: v for k, v in e.items() if k != 'id_full'} for e in examples])
     dump('levels.json', [{'unit': u, 'zone': z, 'district': d, 'level': lv, 'n': n} for (u, z, d, lv), n in sorted(levels.items())])
     dump('meta.json', [{'kind': 'step', 'key': s['kind'], 'label': s['step'], 'group': '', 'scope': '', 'n': s['n']} for s in steps]
          + [{'kind': 'field', 'key': k, 'label': lb, 'group': g, 'scope': sc, 'n': 0} for k, _, lb, g, sc in FIELDS]
-         + [{'kind': 'error', 'key': k, 'label': lb, 'group': g, 'scope': '', 'n': 0} for k, lb, g in ERRORS])
+         + [{'kind': 'error', 'key': k, 'label': lb, 'group': g, 'scope': '', 'n': 0} for k, lb, g in ERRORS]
+         + [{'kind': 'empty', 'key': u, 'label': 'เคสที่ว่างทุกช่องที่ต้องบันทึก', 'group': '', 'scope': '', 'n': n} for u, n in sorted(empty.items())])
 
     geo = ROOT / 'docs' / 'data' / 'geo.json'
     if geo.exists():
@@ -189,7 +219,10 @@ def main():
     for u in sorted({k[0] for k in tot}, key=lambda u: -tot[(u, 'req')]):
         print(f"  {u}: ครบ {tot[(u, 'filled')] / tot[(u, 'req')]:.1%} ({tot[(u, 'req')]:,} ช่องที่ต้องกรอก)")
     if a.cases_xlsx:
-        pd.DataFrame(rows_out).to_excel(a.cases_xlsx, index=False)
+        with pd.ExcelWriter(a.cases_xlsx) as xw:
+            pd.DataFrame(rows_out).to_excel(xw, sheet_name='เคสที่ต้องแก้', index=False)
+            ex = pd.DataFrame(examples).drop(columns=['id']).rename(columns={'id_full': 'เลขปฏิบัติการ'})
+            ex.to_excel(xw, sheet_name='ตัวอย่างดีสุด-แย่สุด', index=False)
         print('wrote', a.cases_xlsx, len(rows_out), 'rows')
     for f in sorted(out.glob('*.json')):
         print(f'  {f.name}: {f.stat().st_size / 1024:,.0f} KB')

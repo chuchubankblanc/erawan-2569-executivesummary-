@@ -436,6 +436,34 @@ button.it { cursor: pointer; }
 .bx-dist th:nth-child(3), .bx-dist td:nth-child(3) { text-align: left; }
 .bx-dist th { white-space: normal; }
 
+/* example cases */
+.bx-ex { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.bx-excol h3 { margin: 0 0 .5rem; font-size: var(--cds-font-size-body); display: flex; align-items: center; gap: .45rem; }
+.bx-excol h3::before { content: ""; width: .7rem; height: .7rem; border-radius: 50%; background: var(--ok); }
+.bx-excol.bad h3::before { background: var(--bad); }
+.bx-cards { display: flex; flex-direction: column; gap: .6rem; }
+.bx-card { border-radius: 14px; padding: .75rem .9rem; display: flex; flex-direction: column; gap: .55rem; border: 1px solid var(--edge); background: color-mix(in srgb, var(--ok) 6%, var(--color-bg)); min-width: 0; }
+.bad .bx-card { background: color-mix(in srgb, var(--bad) 5%, var(--color-bg)); }
+.bx-card .top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; font-size: var(--cds-font-size-caption); }
+.bx-card .top b { font-size: var(--cds-font-size-body); }
+.bx-card .top .id { font-family: ui-monospace, Menlo, monospace; color: var(--color-fg-muted); }
+.bx-card .sc { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; padding: .1rem .55rem; border-radius: 99px; }
+.bx-tl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+.bx-tl div { display: flex; flex-direction: column; gap: .05rem; padding: .35rem .4rem; background: color-mix(in srgb, var(--color-fg) 5%, var(--color-bg)); font-size: .6875rem; color: var(--color-fg-muted); min-width: 0; }
+.bx-tl div:first-child { border-radius: 8px 0 0 8px; } .bx-tl div:last-child { border-radius: 0 8px 8px 0; }
+.bx-tl b { font-size: .875rem; color: var(--color-fg); font-variant-numeric: tabular-nums; }
+.bx-tl .km { font-variant-numeric: tabular-nums; }
+.bx-tl .no { color: var(--bad); font-weight: 600; }
+.bx-tl div.auto { background: color-mix(in srgb, var(--color-fg) 9%, var(--color-bg)); }
+.bx-pt { display: flex; flex-wrap: wrap; gap: .25rem .9rem; font-size: var(--cds-font-size-caption); }
+.bx-pt span b { font-weight: 600; }
+.bx-pt .no { color: var(--bad); font-weight: 600; }
+.bx-tags { display: flex; flex-wrap: wrap; gap: .25rem; }
+.bx-tags span { font-size: .6875rem; padding: .1rem .5rem; border-radius: 99px; background: color-mix(in srgb, var(--bad) 14%, var(--color-bg)); color: var(--color-fg); }
+.bx-tags span.e { background: color-mix(in srgb, var(--mid) 30%, var(--color-bg)); }
+@media (max-width: 1100px) { .bx-ex { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .bx-tl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .bx-tl div { border-radius: 6px !important; } }
+
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -483,6 +511,20 @@ button.it { cursor: pointer; }
         <div class="bx-scale" id="bx-scale"></div>
         <div class="zx-tbl bx-heat"><table id="bx-heat"><thead></thead><tbody></tbody></table></div>
         <p class="zx-note" id="bx-heat-note"></p>
+      </section>
+    </div>
+
+    <p class="zx-sec" id="bx-ex-sec">ตัวอย่างเคสจริง <small>บันทึกครบที่สุด 3 เคส และขาดมากที่สุด 3 เคส ของแต่ละหน่วย</small></p>
+    <div class="zx-grid">
+      <section class="zx-box zx-t2 zx-c12" id="bx-ex-box" data-source="examples meta" aria-labelledby="bx-ex-h">
+        <span class="zx-role">ตัวอย่าง</span>
+        <h2 id="bx-ex-h">ตัวอย่างเคส</h2>
+        <div class="zx-chips" id="bx-ex-units" role="group" aria-label="เลือกหน่วย"></div>
+        <div class="bx-ex">
+          <div class="bx-excol good"><h3 id="bx-ex-good-h">บันทึกครบที่สุด</h3><div class="bx-cards" id="bx-ex-good"></div></div>
+          <div class="bx-excol bad"><h3 id="bx-ex-bad-h">ขาดมากที่สุด</h3><div class="bx-cards" id="bx-ex-bad"></div></div>
+        </div>
+        <p class="zx-note" id="bx-ex-note"></p>
       </section>
     </div>
 
@@ -563,7 +605,7 @@ button.it { cursor: pointer; }
 <script>
 /* minimal stand-in for the Claude Dashboard `dash` API: loads data/<id>.json */
 (function () {
-  const ids = ["fields", "errors", "levels", "meta", "geo"];
+  const ids = ["fields", "errors", "levels", "meta", "geo", "examples"];
   const state = {};
   const subs = [];
   const fire = () => subs.forEach((fn) => fn());
@@ -596,7 +638,10 @@ button.it { cursor: pointer; }
   const tipEl = $('zx-tip');
   let unit = 'all';
   let zone = 'all';
-  let F = [], E = [], LV = [], META = [], GEO = [];
+  let F = [], E = [], LV = [], META = [], GEO = [], EX = [];
+  let exUnit = null;
+  const TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const thDate = (s) => { const [d, t] = s.split(' '); const [y, m, dd] = d.split('-'); return +dd + ' ' + TH[+m - 1] + ' ' + String((+y + 543) % 100) + ' · ' + t + ' น.'; };
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
@@ -950,6 +995,67 @@ button.it { cursor: pointer; }
     });
   }
 
+  /* example cases: three most complete and three least complete closed cases per unit */
+  function renderExamples() {
+    const units = [...new Set(EX.map((e) => e.unit))];
+    const rank = new Map(ranking().map((x) => [x.u, x.score]));
+    units.sort((a, b) => (a === EBENCH) - (b === EBENCH) || (rank.get(b) || 0) - (rank.get(a) || 0));
+    if (unit !== 'all' && units.includes(unit)) exUnit = unit;
+    if (!exUnit || !units.includes(exUnit)) exUnit = units[0];
+    const chips = $('bx-ex-units');
+    chips.replaceChildren();
+    units.forEach((u) => {
+      const b = el('button', null, u === EBENCH ? 'ศูนย์เอราวัณ (เทียบ)' : short(u));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(u === exUnit));
+      b.addEventListener('click', () => { exUnit = u; renderExamples(); });
+      chips.appendChild(b);
+    });
+    $('bx-ex-h').textContent = 'ตัวอย่างเคส · ' + (exUnit === EBENCH ? 'ศูนย์เอราวัณ (เกณฑ์เทียบ)' : exUnit);
+    const no = (v, txt) => (v === '' || v == null ? el('span', 'no', txt || 'ไม่บันทึก') : null);
+    const card = (e) => {
+      const c = el('div', 'bx-card');
+      const top = el('div', 'top');
+      const v = e.req ? e.filled / e.req : 0;
+      const sc = el('span', 'sc', e.filled + '/' + e.req + ' ช่อง');
+      sc.style.background = okColor(v);
+      sc.style.color = '#15201b';
+      top.append(el('b', null, thDate(e.date)), el('span', 'id', e.id), el('span', null, 'เขต' + e.district + (e.tambon && e.tambon !== '0' ? ' · ' + e.tambon : '')),
+        el('span', null, (e.outcome || 'ไม่บันทึกผล') + (e.combo ? ' · ' + e.combo : '')), sc);
+      c.appendChild(top);
+      const tl = el('div', 'bx-tl');
+      [['สั่งการ', e.t_dispatch, null, true], ['ออกจากฐาน', e.t_depart, e.km_out], ['ถึงที่เกิดเหตุ', e.t_scene, e.km_scene], ['ถึงโรงพยาบาล', null, e.km_hosp], ['กลับถึงฐาน', e.t_back, e.km_back]].forEach(([lb, t, km, auto]) => {
+        const d = el('div', auto ? 'auto' : null);
+        d.appendChild(el('span', null, lb + (auto ? ' (อัตโนมัติ)' : '')));
+        if (t !== null) d.appendChild(t ? el('b', null, t) : el('span', 'no', 'เวลา: ไม่บันทึก'));
+        if (km !== null && km !== undefined) d.appendChild(km !== '' ? el('span', 'km', 'ไมล์ ' + fmt(km)) : el('span', 'no', 'ไมล์: ไม่บันทึก'));
+        tl.appendChild(d);
+      });
+      c.appendChild(tl);
+      if (e.outcome === 'พบเหตุ') {
+        const pt = el('div', 'bx-pt');
+        [['อายุ', e.age], ['เพศ', e.sex], ['ผลการดูแล', e.care], ['รพ.', e.hosp]].forEach(([lb, val]) => {
+          const s1 = el('span'); s1.append(document.createTextNode(lb + ' ')); s1.appendChild(no(val) || el('b', null, val)); pt.appendChild(s1);
+        });
+        c.appendChild(pt);
+      }
+      const tags = el('div', 'bx-tags');
+      (e.missing ? e.missing.split(' | ') : []).forEach((m) => tags.appendChild(el('span', null, 'ขาด: ' + m)));
+      (e.errors ? e.errors.split(' | ') : []).forEach((m) => tags.appendChild(el('span', 'e', m)));
+      if (tags.childNodes.length) c.appendChild(tags);
+      return c;
+    };
+    ['best', 'worst'].forEach((k) => {
+      const box = $(k === 'best' ? 'bx-ex-good' : 'bx-ex-bad');
+      box.replaceChildren();
+      EX.filter((e) => e.unit === exUnit && e.kind === k).sort((a, b) => a.i - b.i).forEach((e) => box.appendChild(card(e)));
+    });
+    const empty = META.find((m) => m.kind === 'empty' && m.key === exUnit);
+    $('bx-ex-note').textContent = 'เลือกจากทั้งปีงบ ทั้ง กทม. · “ขาดมากที่สุด” เลือกจากเคสที่ลงผลปฏิบัติงานแล้ว (ปิดงานแล้ว) เพื่อไม่ให้เคสที่ยังไม่ปิดงานตอนดึงข้อมูลมาเป็นตัวอย่าง' +
+      (empty && +empty.n ? ' · นอกจากนี้มีเคสที่ว่างทุกช่อง ' + fmt(+empty.n) + ' เคส (อาจเป็นการสั่งการที่ยกเลิก)' : '') +
+      ' · เลขปฏิบัติการปิด 2 หลักท้าย เลขเต็มอยู่ในไฟล์ Excel สำหรับผู้นำเสนอ · เวลาสั่งการบันทึกอัตโนมัติโดยศูนย์สั่งการ';
+  }
+
   function renderFlow() {
     const tb = $('bx-flow').tBodies[0];
     tb.replaceChildren();
@@ -969,10 +1075,16 @@ button.it { cursor: pointer; }
     if (ds.some((d) => d.status !== 'ok')) { err.hidden = ds.some((d) => d.status === 'loading'); return; }
     err.hidden = true;
     [F, E, LV, META, GEO] = ds.map((d) => d.data);
+    // example cases are case-level data: published only where the page is private, so the section hides without them
+    const ex = dash.data('examples');
+    EX = ex.status === 'ok' ? ex.data : [];
+    $('bx-ex-box').hidden = !EX.length;
+    $('bx-ex-sec').hidden = !EX.length;
     renderSide();
     renderPraise();
     renderKpis();
     renderHeat();
+    renderExamples();
     renderArea();
     renderLevels();
     renderErrors();
