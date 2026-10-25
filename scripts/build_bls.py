@@ -108,7 +108,7 @@ def main():
     ]
 
     fields, errors, levels = Counter(), Counter(), Counter()
-    rows_out = []
+    rows_out, good_rows = [], []
     cand = {}   # หน่วย -> เคสทั้งหมด สำหรับเลือกตัวอย่างดีสุด/แย่สุด
     for r in bls.to_dict('records'):
         z = int(r['zone'])
@@ -158,6 +158,10 @@ def main():
         age = num(r['age'])
         chk('age110', age is not None, age is not None and age > 110)
         cand.setdefault(u, []).append(((req - len(miss)) / req, len(errs), req, r, miss, errs, (td, tp, ts, tb), km))
+        if a.per_unit_dir and req == len(FIELDS) and not miss and not errs:
+            good_rows.append({'เลขปฏิบัติการ': r['id'], 'วัน-เวลารับแจ้ง': r['dtp'], 'หน่วย': u, 'รถ': clean(r['รถที่ออกปฏิบัติการ']),
+                              'โซน': z, 'เขต': d, 'แขวง': clean(r['tambon']),
+                              'รหัสอาการ': clean(r['code']) + clean(r['color']) + clean(r['grade']), 'โรงพยาบาลที่นำส่ง': clean(r['hosp'])})
         if (a.cases_xlsx or a.per_unit_dir) and (miss or errs):
             rows_out.append({'เลขปฏิบัติการ': r['id'], 'วัน-เวลารับแจ้ง': r['dtp'], 'หน่วย': u, 'รถ': clean(r['รถที่ออกปฏิบัติการ']),
                              'โซน': z, 'เขต': d, 'แขวง': clean(r['tambon']), 'ผลการปฏิบัติงาน': clean(r['outcome']),
@@ -237,16 +241,16 @@ def main():
             ex.to_excel(xw, sheet_name='ตัวอย่างดีสุด-แย่สุด', index=False)
         print('wrote', a.cases_xlsx, len(rows_out), 'rows')
     if a.per_unit_dir:
-        write_per_unit(Path(a.per_unit_dir), rows_out, level_rows, fields, errors)
+        write_per_unit(Path(a.per_unit_dir), rows_out, level_rows, fields, errors, good_rows)
     for f in sorted(out.glob('*.json')):
         print(f'  {f.name}: {f.stat().st_size / 1024:,.0f} KB')
 
 
-def write_per_unit(folder, rows_out, level_rows, fields, errors):
-    """หนึ่งไฟล์ต่อหนึ่งมูลนิธิ: สรุป · เคส BLS ที่ต้องแก้ · เคสที่ลงระดับหน่วยผิด (เรียงตามโซน เขต วันที่)"""
+def write_per_unit(folder, rows_out, level_rows, fields, errors, good_rows):
+    """หนึ่งไฟล์ต่อหนึ่งมูลนิธิ: สรุป · ทำดี ครบ 17 ช่อง · เคส BLS ที่ต้องแก้ · เคสที่ลงระดับหน่วยผิด (เรียงตามโซน เขต วันที่)"""
     from openpyxl.utils import get_column_letter
     folder.mkdir(parents=True, exist_ok=True)
-    cases, lv = pd.DataFrame(rows_out), pd.DataFrame(level_rows)
+    cases, lv, good = pd.DataFrame(rows_out), pd.DataFrame(level_rows), pd.DataFrame(good_rows)
     sort = ['โซน', 'เขต', 'แขวง', 'วัน-เวลารับแจ้ง']
     units = sorted(set(cases['หน่วย']) | set(lv['หน่วย'] if len(lv) else []))
     for u in units:
@@ -261,7 +265,8 @@ def write_per_unit(folder, rows_out, level_rows, fields, errors):
         req = sum(n for (k, m), n in fs.items() if m == 'req')
         filled = sum(n for (k, m), n in fs.items() if m == 'filled')
         summ = [['หน่วย', u, '', ''], ['เคส BLS ปีงบ 2569 (ต.ค. 68 – ก.ย. 69)', n_cases, '', ''],
-                ['คะแนนความครบ (ช่องที่บันทึก ÷ ช่องที่ต้องบันทึก)', f'{filled / req:.1%}' if req else '—', '', ''], ['', '', '', ''],
+                ['คะแนนความครบ (ช่องที่บันทึก ÷ ช่องที่ต้องบันทึก)', f'{filled / req:.1%}' if req else '—', '', ''],
+                ['เคสที่บันทึกครบ 17 ช่อง และไม่มี data error (ชีต “ทำดี ครบ 17 ช่อง”)', int((good['หน่วย'] == u).sum()) if len(good) else 0, '', ''], ['', '', '', ''],
                 ['ช่องข้อมูล', 'เคสที่ต้องบันทึก', 'บันทึกแล้ว', 'ยังว่าง']]
         summ += [[lb, fs[(k, 'req')], fs[(k, 'filled')], fs[(k, 'req')] - fs[(k, 'filled')]] for k, _, lb, _, _ in FIELDS if fs[(k, 'req')]]
         summ += [['', '', '', ''], ['data error', 'เคสที่ผิดเกณฑ์', 'เคสที่ตรวจได้', '']]
@@ -275,6 +280,10 @@ def write_per_unit(folder, rows_out, level_rows, fields, errors):
         with pd.ExcelWriter(path, engine='openpyxl') as xw:
             pd.DataFrame(summ).to_excel(xw, sheet_name='สรุป', index=False, header=False)
             sheets = [('สรุป', None)]
+            gu = good[good['หน่วย'] == u].sort_values(sort) if len(good) else good
+            if len(gu):
+                gu.drop(columns=['หน่วย']).to_excel(xw, sheet_name='ทำดี ครบ 17 ช่อง', index=False)
+                sheets.append(('ทำดี ครบ 17 ช่อง', gu))
             cu = cases[cases['หน่วย'] == u].sort_values(sort) if len(cases) else cases
             if len(cu):
                 cu.drop(columns=['หน่วย']).to_excel(xw, sheet_name='เคส BLS ที่ต้องแก้', index=False)
@@ -294,8 +303,8 @@ def write_per_unit(folder, rows_out, level_rows, fields, errors):
                 ws.freeze_panes = 'A2'
                 ws.auto_filter.ref = ws.dimensions
                 for i, col in enumerate(df.drop(columns=['หน่วย']).columns, 1):
-                    ws.column_dimensions[get_column_letter(i)].width = 60 if col in ('ช่องที่ไม่บันทึก', 'data error') else 18
-        print('wrote', path.name, len(cu), 'BLS rows,', len(lu), 'level rows')
+                    ws.column_dimensions[get_column_letter(i)].width = 60 if col in ('ช่องที่ไม่บันทึก', 'data error') else 36 if col == 'โรงพยาบาลที่นำส่ง' else 18
+        print('wrote', path.name, len(gu), 'complete,', len(cu), 'to fix,', len(lu), 'level rows')
 
 
 ERRORS_LABEL = [(k, lb) for k, lb, _ in ERRORS]
