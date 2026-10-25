@@ -74,17 +74,17 @@
 
     <p class="zx-sec">Data error <small>ข้อมูลที่ลงผิดหรือทำให้ตัวเลขเพี้ยน</small></p>
     <div class="zx-grid">
-      <section class="zx-box zx-t2 zx-c5" id="bx-lvl-box" data-source="levels errors" aria-labelledby="bx-lvl-h">
+      <section class="zx-box zx-t2 zx-c12" id="bx-lvl-box" data-source="levels errors" aria-labelledby="bx-lvl-h">
         <span class="zx-role">ตัวชี้วัดหลัก</span>
         <h2 id="bx-lvl-h">ลงระดับหน่วยไม่ใช่ BLS</h2>
         <p class="zx-note">ทุกเคสของมูลนิธิ/กู้ชีพ · ALS ของมูลนิธิร่วมกตัญญูไม่นับเป็น error</p>
         <div class="zx-legend" id="bx-lvl-leg"></div>
         <div class="zx-rows" id="bx-lvl"></div>
       </section>
-      <section class="zx-box zx-t2 zx-c7" id="bx-err-box" data-source="errors" aria-labelledby="bx-err-h">
+      <section class="zx-box zx-t2 zx-c12" id="bx-err-box" data-source="errors" aria-labelledby="bx-err-h">
         <span class="zx-role">ตัวชี้วัดหลัก</span>
         <h2 id="bx-err-h">เลขไมล์ เวลา และอายุที่ผิดปกติ</h2>
-        <p class="zx-note">จำนวนเคส (ต่อ 1,000 เคสที่ตรวจได้) · ตรวจเฉพาะเคสที่มีตัวเลขในช่องนั้น</p>
+        <p class="zx-note">อ่านสองคอลัมน์แรกก่อน: “ใช้ได้” = มีตัวเลขครบและไม่ผิดเกณฑ์ หารด้วยเคสทั้งหมด · คอลัมน์ถัดไปเป็นจำนวนเคสที่ผิดเกณฑ์ (ต่อ 1,000 เคสที่ตรวจได้) · หน่วยที่มีตัวเลขให้ตรวจไม่ถึงครึ่งของเคส แสดง “ประเมินไม่ได้” เพราะตัวเลขน้อยมาจากการไม่บันทึก ไม่ใช่การบันทึกถูก</p>
         <div class="zx-tbl bx-err"><table id="bx-err"><thead></thead><tbody></tbody></table></div>
       </section>
 

@@ -136,10 +136,12 @@ def main():
         km = [num(r[c]) for c in ('เลขกม.ออกจากฐาน', 'เลขกม.ถึงจุดเกิดเหตุ', 'เลขกม.ถึงโรงพยาบาล', 'เลขกม.กลับถึงฐาน')]
         ko, ks, kh, kb = km
         seq = [k for k in km if k is not None]
+        e0 = len(errs)
         chk('km_scene40', ko and ks, ko and ks and ks - ko > 40)
         chk('km_total100', ko and kb, ko and kb and kb - ko > 100)
         chk('km_backward', len(seq) >= 2, any(y < x for x, y in zip(seq, seq[1:])))
         chk('km_same', len(seq) >= 3, len(seq) >= 3 and len(set(seq)) == 1)
+        e1 = len(errs)
         td, tp, ts, tb = (tod(r[c]) for c in ('เวลาสั่งการ', 'เวลาออกจากฐาน', 'เวลาถึงที่เกิดเหตุ', 'เวลากลับถึงฐาน'))
         rt = minutes(td, ts) if td is not None and ts is not None else None
         chk('t_zero', rt is not None, rt == 0)
@@ -147,6 +149,11 @@ def main():
         chk('t_same', tp is not None and ts is not None, tp == ts)
         chk('t_backward', sum(t is not None for t in (td, tp, ts, tb)) >= 2,
             backward(td, tp) or backward(tp, ts) or backward(ts, tb) or (tp is None and backward(td, ts)))
+        e2 = len(errs)
+        # ใช้ได้ = ทุกช่องที่จำเป็นมีตัวเลข และไม่ผิดเกณฑ์ข้อใด ฐานคือเคสทั้งหมด (ไม่ใช่เฉพาะเคสที่ตรวจได้)
+        for key, ok in (('km_usable', None not in (ko, ks, kb) and e1 == e0), ('t_usable', None not in (td, tp, ts, tb) and e2 == e1)):
+            errors[(u, z, d, key, 'base')] += 1
+            errors[(u, z, d, key, 'n')] += ok
         age = num(r['age'])
         chk('age110', age is not None, age is not None and age > 110)
         cand.setdefault(u, []).append(((req - len(miss)) / req, len(errs), req, r, miss, errs, (td, tp, ts, tb), km))

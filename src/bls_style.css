@@ -85,3 +85,7 @@
 .bx-tags span.e { background: color-mix(in srgb, var(--mid) 30%, var(--color-bg)); }
 @media (max-width: 1100px) { .bx-ex { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .bx-tl { grid-template-columns: repeat(3, minmax(0, 1fr)); } .bx-tl div { border-radius: 6px !important; } }
+.bx-err th.use { background: color-mix(in srgb, var(--ok) 14%, var(--color-bg)); }
+.bx-err td.use { font-size: .9375rem; }
+.bx-err td.nocheck { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-fg) 6%, var(--color-bg)) 0 6px, var(--color-bg) 6px 12px); font-size: .6875rem; font-weight: 600; color: var(--color-fg-muted); }
+.bx-err td.nocheck small { display: block; font-weight: 400; }

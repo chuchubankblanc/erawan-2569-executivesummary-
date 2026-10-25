@@ -148,10 +148,10 @@
     const cases = d3.sum([...casesOf(pick, () => 1).values()]);
     const f = sumFields(pick, () => 1).get(1) || { req: 0, filled: 0 };
     const t = sumFields((r) => pick(r) && /^t_/.test(r.field), () => 1).get(1) || { req: 0, filled: 0 };
-    let en = 0, lvN = 0, lvB = 0;
+    let lvN = 0, lvB = 0, kmU = 0, kmB = 0;
     E.forEach((r) => {
       if (!inZone(r) || !pick(r)) return;
-      if (r.err === 'level') { lvN += +r.n; lvB += +r.base; } else en += +r.n;
+      if (r.err === 'level') { lvN += +r.n; lvB += +r.base; } else if (r.err === 'km_usable') { kmU += +r.n; kmB += +r.base; }
     });
     const box = $('bx-kpis');
     box.replaceChildren();
@@ -160,7 +160,7 @@
     k(f.req && f.filled / f.req >= 0.9 ? 'good' : 'warn', 'บันทึกครบ (ทุกช่องที่ต้องบันทึก)', f.req ? pct1(f.filled / f.req) : '—', fmt(f.req - f.filled) + ' ช่องยังว่าง');
     k(t.req && t.filled / t.req >= 0.9 ? 'good' : 'warn', 'บันทึกเวลาหลังสั่งการ (ออกฐาน · ถึงเหตุ · กลับฐาน)', t.req ? pct1(t.filled / t.req) : '—', fmt(t.req - t.filled) + ' ช่องยังว่าง');
     k(lvN ? 'warn' : 'good', 'ลงระดับหน่วยไม่ใช่ BLS / เว้นว่าง', fmt(lvN), share(lvN, lvB) + ' ของเคสมูลนิธิทุกระดับ');
-    k(en ? 'warn' : 'good', 'เคสที่เลขไมล์/เวลา/อายุผิดปกติ', fmt(en), 'นับซ้ำได้ถ้าเคสเดียวผิดหลายข้อ');
+    k(kmB && kmU / kmB >= 0.9 ? 'good' : 'warn', 'เลขไมล์ใช้ได้ (ครบ 3 ช่องและไม่ผิดเกณฑ์)', kmB ? pct1(kmU / kmB) : '—', fmt(kmB - kmU) + ' เคสใช้ไม่ได้ (ว่างหรือผิดเกณฑ์)');
   }
 
   function renderHeat() {
@@ -326,13 +326,17 @@
       box.appendChild(row);
     });
   }
+  /* errors are only checkable where numbers exist; a low error count on few checkable cases is not "accurate data",
+     so the table leads with how much of each unit's work could be checked at all */
+  const MIN_COVER = 0.5;
   function renderErrors() {
     const errs = metaOf('error').filter((e) => e.key !== 'level');
     const t = $('bx-err');
     const h = el('tr');
     h.appendChild(el('th', null, 'หน่วย'));
+    h.appendChild(el('th', 'use', 'เลขไมล์ใช้ได้ (% ของเคสทั้งหมด)'));
+    h.appendChild(el('th', 'use', 'เวลาใช้ได้ (% ของเคสทั้งหมด)'));
     errs.forEach((e) => h.appendChild(el('th', null, e.label)));
-    h.appendChild(el('th', null, 'รวม'));
     t.tHead.replaceChildren(h);
     const m = new Map();
     E.forEach((r) => {
@@ -343,7 +347,8 @@
       m.set(k, x);
     });
     const units = ranking().filter((x) => x.cases > 0);
-    const order = units.filter((x) => isFd(x.u)).sort((a, b) => b.cases - a.cases).concat(units.filter((x) => !isFd(x.u)));
+    const useOf = (u, k) => { const c = m.get(u + '|' + k); return c && c.base ? c.n / c.base : 0; };
+    const order = units.filter((x) => isFd(x.u)).sort((a, b) => useOf(b.u, 'km_usable') - useOf(a.u, 'km_usable')).concat(units.filter((x) => !isFd(x.u)));
     const tb = t.tBodies[0];
     tb.replaceChildren();
     order.forEach((x) => {
@@ -351,19 +356,31 @@
       const td0 = el('td', null, x.u === EBENCH ? 'ศูนย์เอราวัณ (เกณฑ์เทียบ)' : x.u);
       td0.appendChild(el('small', null, fmt(x.cases) + ' เคส'));
       tr.appendChild(td0);
-      let sum = 0;
-      errs.forEach((e) => {
-        const c = m.get(x.u + '|' + e.key);
-        if (!c || !c.base) { tr.appendChild(el('td', 'na', '—')); return; }
-        sum += c.n;
-        const rate = c.n / c.base * 1000;
-        const td = el('td', 'c' + (c.n ? '' : ' na'), fmt(c.n));
-        // rates on fewer than 30 checkable cases are shown without colour: too few to compare
-        if (c.n) { td.appendChild(el('small', null, c.base < 30 ? 'ตรวจได้ ' + c.base + ' เคส' : d3.format('.1f')(rate) + '/1,000')); if (c.base >= 30) td.style.background = errColor(Math.min(1, rate / 50)); }
-        hover(td, short(x.u) + ' · ' + e.label, [fmt(c.n) + ' เคส จาก ' + fmt(c.base) + ' เคสที่ตรวจได้']);
+      [['km_usable', 'เลขไมล์'], ['t_usable', 'เวลา']].forEach(([k, lb]) => {
+        const c = m.get(x.u + '|' + k) || { n: 0, base: 0 };
+        const v = c.base ? c.n / c.base : 0;
+        const td = el('td', 'c use', pct(v));
+        td.style.background = okColor(v);
+        hover(td, short(x.u) + ' · ' + lb + 'ใช้ได้', [fmt(c.n) + ' จาก ' + fmt(c.base) + ' เคส มี' + lb + 'ครบและไม่ผิดเกณฑ์', fmt(c.base - c.n) + ' เคสว่างหรือผิดเกณฑ์']);
         tr.appendChild(td);
       });
-      tr.appendChild(el('td', 'c', fmt(sum)));
+      errs.forEach((e) => {
+        const c = m.get(x.u + '|' + e.key);
+        if (!c || !c.base) { tr.appendChild(el('td', 'na', 'ไม่มีข้อมูลให้ตรวจ')); return; }
+        const cover = x.cases ? c.base / x.cases : 0;
+        if (cover < MIN_COVER) {
+          const td = el('td', 'na nocheck', 'ประเมินไม่ได้');
+          td.appendChild(el('small', null, 'ตรวจได้ ' + pct(cover) + ' ของเคส'));
+          hover(td, short(x.u) + ' · ' + e.label, ['มีตัวเลขให้ตรวจเพียง ' + fmt(c.base) + ' จาก ' + fmt(x.cases) + ' เคส', 'พบผิดเกณฑ์ ' + fmt(c.n) + ' เคสในส่วนที่ตรวจได้', 'ตัวเลขน้อยเพราะไม่มีข้อมูล ไม่ใช่เพราะบันทึกถูก']);
+          tr.appendChild(td);
+          return;
+        }
+        const rate = c.n / c.base * 1000;
+        const td = el('td', 'c' + (c.n ? '' : ' na'), fmt(c.n));
+        if (c.n) { td.appendChild(el('small', null, d3.format('.1f')(rate) + '/1,000')); td.style.background = errColor(Math.min(1, rate / 50)); }
+        hover(td, short(x.u) + ' · ' + e.label, [fmt(c.n) + ' เคส จาก ' + fmt(c.base) + ' เคสที่ตรวจได้ (' + pct(cover) + ' ของเคสทั้งหมด)']);
+        tr.appendChild(td);
+      });
       tb.appendChild(tr);
     });
   }
