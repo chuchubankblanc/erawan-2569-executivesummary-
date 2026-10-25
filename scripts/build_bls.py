@@ -88,6 +88,7 @@ def main():
     ap.add_argument('--out', default=str(ROOT / 'docs' / 'bls' / 'data'))
     ap.add_argument('--zones', default=str(ROOT / 'config' / 'zones.csv'))
     ap.add_argument('--cases-xlsx')
+    ap.add_argument('--per-unit-dir', help='เขียนไฟล์ Excel แยกรายมูลนิธิ (มีเลขปฏิบัติการ ห้าม commit)')
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -157,11 +158,12 @@ def main():
         age = num(r['age'])
         chk('age110', age is not None, age is not None and age > 110)
         cand.setdefault(u, []).append(((req - len(miss)) / req, len(errs), req, r, miss, errs, (td, tp, ts, tb), km))
-        if a.cases_xlsx and (miss or errs):
+        if (a.cases_xlsx or a.per_unit_dir) and (miss or errs):
             rows_out.append({'เลขปฏิบัติการ': r['id'], 'วัน-เวลารับแจ้ง': r['dtp'], 'หน่วย': u, 'รถ': clean(r['รถที่ออกปฏิบัติการ']),
-                             'โซน': z or '', 'เขต': d, 'แขวง': clean(r['tambon']), 'ผลการปฏิบัติงาน': clean(r['outcome']),
-                             'ช่องที่ไม่บันทึก': ', '.join(miss), 'data error': ', '.join(errs)})
+                             'โซน': z, 'เขต': d, 'แขวง': clean(r['tambon']), 'ผลการปฏิบัติงาน': clean(r['outcome']),
+                             'จำนวนช่องที่ไม่บันทึก': len(miss), 'ช่องที่ไม่บันทึก': ', '.join(miss), 'data error': ', '.join(errs)})
 
+    level_rows = []
     for r in fd_all.to_dict('records'):
         z = int(r['zone'])
         d = clean(r['amphoe']).removeprefix('เขต') if z else 'ไม่ระบุพื้นที่'
@@ -170,6 +172,9 @@ def main():
         errors[(u, z, d, 'level', 'base')] += 1
         if lv != 'Basic' and not (u == ALS_OK and lv == 'Advance'):
             errors[(u, z, d, 'level', 'n')] += 1
+            level_rows.append({'เลขปฏิบัติการ': r['id'], 'วัน-เวลารับแจ้ง': r['dtp'], 'หน่วย': u, 'รถ': clean(r['รถที่ออกปฏิบัติการ']),
+                               'โซน': z, 'เขต': d, 'แขวง': clean(r['tambon']),
+                               'ระดับที่ลง': clean(r['level']) or '(เว้นว่าง)', 'ผลการปฏิบัติงาน': clean(r['outcome'])})
 
     # ตัวอย่างเคส: บันทึกครบที่สุด 3 เคส (ไม่มี error, ช่องที่ต้องบันทึกมากที่สุดก่อน) และขาดมากที่สุด 3 เคส
     hm = lambda t: '' if t is None else f'{int(t * 1440) // 60:02d}:{int(t * 1440) % 60:02d}'
@@ -231,8 +236,66 @@ def main():
             ex = pd.DataFrame(examples).drop(columns=['id']).rename(columns={'id_full': 'เลขปฏิบัติการ'})
             ex.to_excel(xw, sheet_name='ตัวอย่างดีสุด-แย่สุด', index=False)
         print('wrote', a.cases_xlsx, len(rows_out), 'rows')
+    if a.per_unit_dir:
+        write_per_unit(Path(a.per_unit_dir), rows_out, level_rows, fields, errors)
     for f in sorted(out.glob('*.json')):
         print(f'  {f.name}: {f.stat().st_size / 1024:,.0f} KB')
+
+
+def write_per_unit(folder, rows_out, level_rows, fields, errors):
+    """หนึ่งไฟล์ต่อหนึ่งมูลนิธิ: สรุป · เคส BLS ที่ต้องแก้ · เคสที่ลงระดับหน่วยผิด (เรียงตามโซน เขต วันที่)"""
+    from openpyxl.utils import get_column_letter
+    folder.mkdir(parents=True, exist_ok=True)
+    cases, lv = pd.DataFrame(rows_out), pd.DataFrame(level_rows)
+    sort = ['โซน', 'เขต', 'แขวง', 'วัน-เวลารับแจ้ง']
+    units = sorted(set(cases['หน่วย']) | set(lv['หน่วย'] if len(lv) else []))
+    for u in units:
+        fs, es = Counter(), Counter()
+        for (uu, _, _, key, m), n in fields.items():
+            if uu == u:
+                fs[(key, m)] += n
+        for (uu, _, _, key, m), n in errors.items():
+            if uu == u:
+                es[(key, m)] += n
+        n_cases = fs[('vehicle', 'req')]
+        req = sum(n for (k, m), n in fs.items() if m == 'req')
+        filled = sum(n for (k, m), n in fs.items() if m == 'filled')
+        summ = [['หน่วย', u, '', ''], ['เคส BLS ปีงบ 2569 (ต.ค. 68 – ก.ย. 69)', n_cases, '', ''],
+                ['คะแนนความครบ (ช่องที่บันทึก ÷ ช่องที่ต้องบันทึก)', f'{filled / req:.1%}' if req else '—', '', ''], ['', '', '', ''],
+                ['ช่องข้อมูล', 'เคสที่ต้องบันทึก', 'บันทึกแล้ว', 'ยังว่าง']]
+        summ += [[lb, fs[(k, 'req')], fs[(k, 'filled')], fs[(k, 'req')] - fs[(k, 'filled')]] for k, _, lb, _, _ in FIELDS if fs[(k, 'req')]]
+        summ += [['', '', '', ''], ['data error', 'เคสที่ผิดเกณฑ์', 'เคสที่ตรวจได้', '']]
+        summ += [[lb, es[(k, 'n')], es[(k, 'base')], ''] for k, lb, _ in ERRORS if es[(k, 'base')]]
+        summ += [['เลขไมล์ใช้ได้ (ครบและไม่ผิดเกณฑ์)', es[('km_usable', 'n')], es[('km_usable', 'base')], ''],
+                 ['เวลาใช้ได้ (ครบและไม่ผิดเกณฑ์)', es[('t_usable', 'n')], es[('t_usable', 'base')], ''],
+                 ['', '', '', ''], ['หมายเหตุ: ช่องที่ต้องบันทึกคิดตามความเกี่ยวข้องของเคส (ข้อมูลผู้ป่วยเฉพาะเคสพบเหตุ, โรงพยาบาลเฉพาะเคสที่ควรนำส่ง)', '', '', ''],
+                 ['เวลาสั่งการบันทึกอัตโนมัติโดยศูนย์สั่งการ เวลาและเลขไมล์หลังสั่งการต้องบันทึกโดยหน่วยที่ออก', '', '', ''],
+                 ['โซน 0 = ไม่ระบุพื้นที่ (ไม่ได้ลงเขต/แขวงที่เกิดเหตุ) · กรองคอลัมน์ “จำนวนช่องที่ไม่บันทึก” เพื่อดูเคสที่ขาดมากก่อน', '', '', '']]
+        path = folder / f"BLS_2569_{u.replace('/', '-').replace(' ', '_')}.xlsx"
+        with pd.ExcelWriter(path, engine='openpyxl') as xw:
+            pd.DataFrame(summ).to_excel(xw, sheet_name='สรุป', index=False, header=False)
+            sheets = [('สรุป', None)]
+            cu = cases[cases['หน่วย'] == u].sort_values(sort) if len(cases) else cases
+            if len(cu):
+                cu.drop(columns=['หน่วย']).to_excel(xw, sheet_name='เคส BLS ที่ต้องแก้', index=False)
+                sheets.append(('เคส BLS ที่ต้องแก้', cu))
+            lu = lv[lv['หน่วย'] == u].sort_values(sort) if len(lv) else lv
+            if len(lu):
+                lu.drop(columns=['หน่วย']).to_excel(xw, sheet_name='ลงระดับหน่วยผิด', index=False)
+                sheets.append(('ลงระดับหน่วยผิด', lu))
+            for name, df in sheets:
+                ws = xw.sheets[name]
+                ws.sheet_view.rightToLeft = False
+                if df is None:
+                    ws.column_dimensions['A'].width = 52
+                    for c in 'BCD':
+                        ws.column_dimensions[c].width = 16
+                    continue
+                ws.freeze_panes = 'A2'
+                ws.auto_filter.ref = ws.dimensions
+                for i, col in enumerate(df.drop(columns=['หน่วย']).columns, 1):
+                    ws.column_dimensions[get_column_letter(i)].width = 60 if col in ('ช่องที่ไม่บันทึก', 'data error') else 18
+        print('wrote', path.name, len(cu), 'BLS rows,', len(lu), 'level rows')
 
 
 ERRORS_LABEL = [(k, lb) for k, lb, _ in ERRORS]
