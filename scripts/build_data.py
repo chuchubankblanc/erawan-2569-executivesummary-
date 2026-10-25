@@ -125,17 +125,13 @@ def group_of(u):
     return 'มูลนิธิ / กู้ชีพ'
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('raw')
-    ap.add_argument('--out', default=str(ROOT / 'docs' / 'data'))
-    ap.add_argument('--zones', default=str(ROOT / 'config' / 'zones.csv'))
-    a = ap.parse_args()
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
+def load_cases(raw, zones_csv, keep_noloc=False):
+    """อ่านไฟล์ดิบและคัดเคสตามนิยามหลัก คืนค่า (df, steps, zone_list, unmatched, split_unmatched)
 
-    by_district, zone_list = load_zones(a.zones)
-    df = read_raw(a.raw)
+    keep_noloc=True เก็บแถวที่ไม่มีข้อมูลพื้นที่ไว้ด้วย (zone = 0) สำหรับรายงานความครบของข้อมูล
+    """
+    by_district, zone_list = load_zones(zones_csv)
+    df = read_raw(raw)
     df.columns = [str(c).strip().removeprefix('Data ').strip() for c in df.columns]
     missing = [v for v in COLS.values() if v not in df.columns]
     if missing:
@@ -154,11 +150,17 @@ def main():
     nozone = df[df['zone'].isna()]
     unmatched = Counter((clean(r['amphoe']), clean(r['tambon'])) for _, r in nozone.iterrows())
     split_unmatched = {f'{d} / {t}': n for (d, t), n in unmatched.items() if isinstance(by_district.get(d.removeprefix('เขต')), dict)}
+    noloc_mask = df['zone'].isna() & df['amphoe'].map(blank)
+    noloc = int(noloc_mask.sum())
+    if keep_noloc:
+        df.loc[noloc_mask, 'zone'] = 0
+        nozone = nozone[~nozone['amphoe'].map(blank)]
+        steps.append({'step': 'แถวที่ไม่มีข้อมูลพื้นที่ (เก็บไว้ นับเป็น “ไม่ระบุพื้นที่”)', 'n': noloc, 'kind': 'note'})
+    else:
+        steps.append({'step': 'ตัดแถวที่ไม่มีข้อมูลพื้นที่ (เขต/แขวง/จังหวัด เป็น 0 หรือว่าง)', 'n': noloc, 'kind': 'drop'})
     df = df[df['zone'].notna()].copy()
     df['zone'] = df['zone'].astype(int)
-    noloc = int(nozone['amphoe'].map(blank).sum())
-    steps.append({'step': 'ตัดแถวที่ไม่มีข้อมูลพื้นที่ (เขต/แขวง/จังหวัด เป็น 0 หรือว่าง)', 'n': noloc, 'kind': 'drop'})
-    steps.append({'step': 'ตัดเหตุนอก 50 เขต กทม. (หรือแขวงที่ไม่อยู่ในตารางแบ่งโซน)', 'n': len(nozone) - noloc, 'kind': 'drop'})
+    steps.append({'step': 'ตัดเหตุนอก 50 เขต กทม. (หรือแขวงที่ไม่อยู่ในตารางแบ่งโซน)', 'n': len(nozone) - (0 if keep_noloc else noloc), 'kind': 'drop'})
 
     df['dtp'] = df['dt'].map(parse_dt)
     inrange = df['dtp'].map(lambda x: x is not None and FY_START <= x.date() <= FY_END)
@@ -175,6 +177,20 @@ def main():
     df = df.sort_values(['id', 'filled'], ascending=[True, False], kind='stable').drop_duplicates('id')
     steps.append({'step': 'รวมแถวที่เลขปฏิบัติการซ้ำ (1 เลข = 1 เคส เก็บแถวที่กรอกครบที่สุด)', 'n': before - len(df), 'kind': 'drop'})
     steps.append({'step': 'เคสที่ใช้วิเคราะห์', 'n': len(df), 'kind': 'final'})
+
+    return df, steps, zone_list, unmatched, split_unmatched, raw_cols
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('raw')
+    ap.add_argument('--out', default=str(ROOT / 'docs' / 'data'))
+    ap.add_argument('--zones', default=str(ROOT / 'config' / 'zones.csv'))
+    a = ap.parse_args()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+
+    df, steps, zone_list, unmatched, split_unmatched, raw_cols = load_cases(a.raw, a.zones)
 
     cases, traits, units = Counter(), Counter(), {}
     UMET = ('n', 'found', 'transported', 'old', 'cpr', 'dead', 'red')

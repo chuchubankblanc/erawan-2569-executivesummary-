@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Executive Summary ศูนย์เอราวัณ 2569</title>
+<title>{{TITLE}}</title>
 <meta name="description" content="รายงาน Executive Summary การนำส่งผู้ป่วยโดยระบบบริการการแพทย์ฉุกเฉิน ศูนย์เอราวัณ 1669 ปีงบประมาณ 2569 แยก 11 โซน">
-<link rel="icon" href="assets/erawan-logo.png">
+<link rel="icon" href="{{ASSETS}}erawan-logo.png">
 <style>
 /* theme tokens that the Claude Dashboard host provides; defined here for the GitHub Pages build */
 :root {
@@ -51,7 +51,7 @@ img { max-width: 100%; }
 <script>
 /* minimal stand-in for the Claude Dashboard `dash` API: loads data/<id>.json */
 (function () {
-  const ids = ['cases', 'traits', 'units', 'zones', 'screening', 'unitstats', 'hospstats', 'codes', 'unitmap', 'colormap', 'geo'];
+  const ids = {{IDS}};
   const state = {};
   const subs = [];
   const fire = () => subs.forEach((fn) => fn());

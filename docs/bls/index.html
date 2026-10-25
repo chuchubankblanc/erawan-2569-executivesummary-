@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>สรุป BLS ศูนย์เอราวัณ 2569</title>
+<meta name="description" content="รายงาน Executive Summary การนำส่งผู้ป่วยโดยระบบบริการการแพทย์ฉุกเฉิน ศูนย์เอราวัณ 1669 ปีงบประมาณ 2569 แยก 11 โซน">
+<link rel="icon" href="../assets/erawan-logo.png">
+<style>
+/* theme tokens that the Claude Dashboard host provides; defined here for the GitHub Pages build */
+:root {
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", "Leelawadee UI", "Thonburi", sans-serif;
+  --font-anthropic-serif: "Noto Serif Thai", Georgia, serif;
+  --color-bg: #fbfcfb; --color-fg: #1b2420; --color-fg-muted: #5b6a63; --color-panel: #ffffff;
+  --color-border-line: #dfe5e2; --color-bad: #c8373f;
+  --cds-font-size-body: 0.9375rem; --cds-font-size-caption: 0.8125rem; --cds-font-size-heading: 1.0625rem;
+  --cds-chart-axis: #b9c3be; --cds-chart-grid: #e7ece9; --cds-chart-muted: #9aa6a0;
+  --cds-surface-popover: #ffffff; --cds-border: #dfe5e2; --cds-text-secondary: #5b6a63;
+  --cds-shadow-popover: 0 8px 24px -10px rgba(14, 59, 44, .35);
+  --cds-pad-xs: .45rem; --cds-pad-sm: .7rem;
+  --cds-dur-slow: .4s; --cds-ease-out: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #121815; --color-fg: #e6ece9; --color-fg-muted: #9db0a7; --color-panel: #1a2320;
+    --color-border-line: #2c3833; --cds-chart-axis: #4b5a53; --cds-chart-grid: #26312c; --cds-chart-muted: #6f8078;
+    --cds-surface-popover: #1f2925; --cds-border: #33413a; --cds-text-secondary: #9db0a7;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-bg: #121815; --color-fg: #e6ece9; --color-fg-muted: #9db0a7; --color-panel: #1a2320;
+  --color-border-line: #2c3833; --cds-chart-axis: #4b5a53; --cds-chart-grid: #26312c; --cds-chart-muted: #6f8078;
+  --cds-surface-popover: #1f2925; --cds-border: #33413a; --cds-text-secondary: #9db0a7;
+  color-scheme: dark;
+}
+html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+@font-face { font-family: "Sao Chingcha"; src: url("../assets/SaoChingcha-Regular.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Sao Chingcha"; src: url("../assets/SaoChingcha-Bold.otf") format("opentype"); font-weight: 700; font-style: normal; font-display: swap; }
+#dash-root { --dash-gutter: 0; }
+
+/* palette: taken from the Erawan seal (deep green, red ring, gold lettering) */
+.zx {
+  --g900: #0e3b2c; --g800: #134d3a; --g600: #1f7a58; --gold: #e3b341;
+  --lv-basic: #2b7bb9; --lv-adv: #d9434b; --lv-oth: #d49a1f; --lv-unk: #98a4ad;
+  --lv-ml: #22e36a; --lv-cls: #9a6a10; --lv-fr: #ecc86f; --lv-erb: #6b4f12;
+  --sx-m: #1f7f86; --sx-f: #9b4d8a;
+  --ag-1: #9fd3bd; --ag-2: #3f9a76; --ag-3: #165c43;
+  --pa: #1f7a58; --pb: #b07d12;
+  --o-dead: #c8323c; --o-tx: #7c1d24; --o-alive: #2f8a6a; --o-blank: #a9cfbf;
+  --bar: #2f8a6a;
+  --tint-green: color-mix(in srgb, #2f9e75 13%, var(--color-bg));
+  --tint-blue: color-mix(in srgb, #2b7bb9 12%, var(--color-bg));
+  --tint-rose: color-mix(in srgb, #d9434b 11%, var(--color-bg));
+  --tint-gold: color-mix(in srgb, #e3b341 18%, var(--color-bg));
+  --tint-slate: color-mix(in srgb, #8a9aa5 15%, var(--color-bg));
+  --tint-neon: color-mix(in srgb, #22e36a 16%, var(--color-bg));
+  --canvas: color-mix(in srgb, #2f9e75 5%, var(--color-bg));
+  --edge: color-mix(in srgb, var(--color-fg) 12%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .zx { --lv-basic: #4a95d0; --lv-adv: #e5636a; --lv-oth: #d6a02a; --lv-unk: #8794a0; --bar: #4fb48f; --g900: #0b2c21; --g800: #104030; --lv-ml: #45ff8f; --lv-cls: #b8862a; --lv-fr: #f0d48a; --lv-erb: #8f6d24; --sx-m: #45b0b8; --sx-f: #c77bb5; --ag-1: #b5e2cf; --ag-2: #58b48e; --ag-3: #2a7d5d; --pa: #4fb48f; --pb: #d6a02a; --o-dead: #e5636a; --o-tx: #a63a43; --o-alive: #4fb48f; --o-blank: #2f5a4a; }
+}
+:root[data-theme="dark"] .zx { --lv-basic: #4a95d0; --lv-adv: #e5636a; --lv-oth: #d6a02a; --lv-unk: #8794a0; --bar: #4fb48f; --g900: #0b2c21; --g800: #104030; --lv-ml: #45ff8f; --lv-cls: #b8862a; --lv-fr: #f0d48a; --lv-erb: #8f6d24; --sx-m: #45b0b8; --sx-f: #c77bb5; --ag-1: #b5e2cf; --ag-2: #58b48e; --ag-3: #2a7d5d; --pa: #4fb48f; --pb: #d6a02a; --o-dead: #e5636a; --o-tx: #a63a43; --o-alive: #4fb48f; --o-blank: #2f5a4a; }
+
+.zx { position: relative; display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); font-family: var(--font-anthropic-sans); color: var(--color-fg); font-size: var(--cds-font-size-body); background: var(--canvas); }
+.zx *, .zx *::before, .zx *::after { box-sizing: border-box; }
+.zx button { font: inherit; color: inherit; }
+.zx [hidden] { display: none !important; }
+
+/* sidebar */
+.zx-side { background: var(--g900); color: #d6e6de; padding: 1.4rem 1rem 1.2rem; display: flex; flex-direction: column; gap: 1.4rem; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow: auto; }
+.zx-brand { font-family: "Sao Chingcha", var(--font-anthropic-serif), serif; font-weight: 400; font-size: 1.5rem; line-height: 1.25; color: #fff; }
+.zx-brand small { display: block; margin-top: .3rem; font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: #9dbdaf; }
+.zx-lab { font-size: var(--cds-font-size-caption); color: #9dbdaf; margin: 0 0 .45rem .2rem; }
+.zx-list { display: flex; flex-direction: column; gap: .2rem; }
+.zx-item { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; width: 100%; text-align: left; background: transparent; border: 0; border-left: 3px solid transparent; border-radius: 4px 10px 10px 4px; padding: .5rem .65rem; cursor: pointer; color: #d6e6de; }
+.zx-item:hover { background: rgba(255,255,255,.08); }
+.zx-item[aria-pressed="true"] { background: rgba(255,255,255,.14); border-left-color: var(--gold); color: #fff; }
+.zx-item:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.zx-item b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.zx-item .sw { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; margin-right: .5rem; }
+.zx-item.off { cursor: default; color: #6f9486; border-left-style: dashed; border-left-color: rgba(255,255,255,.2); }
+.zx-item.off:hover { background: transparent; }
+.zx-foot { margin-top: auto; font-size: var(--cds-font-size-caption); line-height: 1.6; color: #9dbdaf; border-top: 1px solid rgba(255,255,255,.16); padding-top: .85rem; }
+.zx-foot b { color: #fff; font-weight: 500; }
+
+/* main */
+.zx-main { min-width: 0; padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 2.25rem; display: flex; flex-direction: column; gap: 1.1rem; }
+.zx-report { text-align: center; padding: 1.1rem 1rem 1.2rem; border-radius: 26px; background: linear-gradient(180deg, color-mix(in srgb, #2f9e75 14%, var(--color-bg)), color-mix(in srgb, #e3b341 10%, var(--color-bg))); border-bottom: 3px solid var(--gold); }
+.zx-logo { display: block; width: 6.5rem; height: auto; margin: 0 auto .6rem; }
+.zx-report h1 { margin: 0 auto; max-width: 54rem; font-family: "Sao Chingcha", var(--font-anthropic-serif), serif; font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.3; color: color-mix(in srgb, var(--g600) 60%, var(--color-fg)); }
+.zx-report h1 span { display: block; font-weight: 400; font-size: .72em; margin-top: .15rem; }
+.zx-report p { margin: .5rem 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.zx-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem; padding: 0 .3rem; }
+.zx-head h2 { margin: 0; font-family: "Sao Chingcha", var(--font-anthropic-serif), serif; font-weight: 700; font-size: 1.8rem; line-height: 1.2; }
+.zx-head p { margin: 0; color: var(--color-fg-muted); }
+.zx-sec { display: flex; align-items: center; gap: .6rem; margin: .8rem 0 -.2rem .2rem; font-size: 1.05rem; font-weight: 600; }
+.zx-sec::before { content: ""; width: .3rem; height: 1.2rem; border-radius: 2px; background: var(--gold); }
+.zx-sec small { font-size: var(--cds-font-size-caption); font-weight: 400; color: var(--color-fg-muted); }
+.zx-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+.zx-c3 { grid-column: span 3; } .zx-c4 { grid-column: span 4; } .zx-c5 { grid-column: span 5; } .zx-c6 { grid-column: span 6; } .zx-c7 { grid-column: span 7; } .zx-c8 { grid-column: span 8; } .zx-c12 { grid-column: span 12; }
+
+.zx-box { position: relative; display: flex; flex-direction: column; gap: .65rem; min-width: 0; padding: 1.1rem 1.2rem 1.2rem; }
+.zx-box h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: 600; padding-right: 6.5rem; }
+.zx-note { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.zx-role { position: absolute; top: .85rem; right: 1rem; font-size: .6875rem; padding: .1rem .5rem; border-radius: 99px; background: color-mix(in srgb, currentColor 11%, transparent); opacity: .8; }
+/* tier 1: executive summary */
+.zx-t1 { background: var(--g900); color: #eaf3ee; border-radius: 26px; padding: 1.4rem 1.5rem 1.5rem; }
+.zx-t1 h2 { font-family: "Sao Chingcha", var(--font-anthropic-serif), serif; font-size: 1.5rem; font-weight: 400; color: var(--gold); }
+.zx-t1 .zx-role { background: rgba(255,255,255,.12); }
+/* tier 2: main metrics */
+.zx-t2 { background: var(--color-panel); border-radius: 18px; border: 1px solid var(--edge); box-shadow: 0 10px 26px -16px color-mix(in srgb, #0e3b2c 55%, transparent); }
+/* tier 3: context */
+.zx-t3 { background: var(--tint-green); border-radius: 14px; }
+.zx-t3 h2 { font-size: var(--cds-font-size-body); }
+.zx-tb { background: var(--tint-blue); } .zx-tr { background: var(--tint-rose); } .zx-tg { background: var(--tint-gold); } .zx-ts { background: var(--tint-slate); }
+/* tier 4: reference */
+.zx-box.zx-t4 { display: block; background: transparent; border: 1.5px dashed color-mix(in srgb, var(--color-fg) 28%, transparent); border-radius: 14px; padding: .8rem 1.1rem; }
+.zx-t4 summary { cursor: pointer; font-weight: 500; padding-right: 4.5rem; }
+.zx-t4 .zx-body { margin-top: .6rem; font-size: var(--cds-font-size-caption); line-height: 1.65; color: var(--color-fg-muted); display: flex; flex-direction: column; gap: .4rem; }
+.zx-t4 .zx-body p { margin: 0; }
+.zx-t4 dt { color: var(--color-fg); font-weight: 500; }
+.zx-t4 dd { margin: 0 0 .35rem; }
+.zx-t4 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.zx-t4 td { padding: .2rem 0; border-bottom: 1px solid var(--edge); }
+.zx-t4 td:last-child { text-align: right; color: var(--color-fg); }
+
+/* summary */
+.zx-sum { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .15rem; }
+.zx-sum li { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: .15rem .9rem; padding: .7rem 0; border-top: 1px solid rgba(255,255,255,.14); line-height: 1.55; }
+.zx-sum li:first-child { border-top: 0; padding-top: .2rem; }
+.zx-sum .k { color: var(--gold); font-weight: 600; }
+.zx-sum .v b { font-weight: 600; color: #fff; }
+.zx-sum .focus { display: block; margin-top: .2rem; font-size: var(--cds-font-size-caption); color: #a9c8b9; }
+
+/* level tiles */
+.zx-heroarea { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.zx-hero { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75rem; flex: 1; }
+.zx-tile { grid-column: span 2; }
+.zx-tile[data-g="Basic"], .zx-tile[data-g="Advance"] { grid-column: span 3; }
+.zx-tile { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: .1rem; text-align: left; border: 2px solid transparent; border-radius: 22px 22px 22px 8px; padding: .9rem 1rem; cursor: pointer; min-height: 7.2rem; }
+.zx-tile[data-g="Basic"] { background: var(--tint-blue); }
+.zx-tile[data-g="Advance"] { background: var(--tint-rose); border-radius: 22px 22px 8px 22px; }
+.zx-tile[data-g="ML"] { background: var(--tint-neon); min-height: 5.4rem; border-radius: 8px 22px 22px 22px; }
+.zx-tile[data-g="ML"] .l .zx-sw { box-shadow: 0 0 0 2px color-mix(in srgb, var(--lv-ml) 35%, transparent), 0 0 8px var(--lv-ml); }
+.zx-tile[data-g="อื่นๆ"] { background: var(--tint-gold); min-height: 5.4rem; border-radius: 22px; }
+.zx-tile[data-g="ไม่ระบุ"] { background: var(--tint-slate); min-height: 5.4rem; border-radius: 22px 8px 22px 22px; }
+.zx-tile:hover { border-color: color-mix(in srgb, var(--tc) 45%, transparent); }
+.zx-tile[aria-pressed="true"] { border-color: var(--tc); }
+.zx-tile:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.zx-tile .l { font-size: var(--cds-font-size-caption); display: flex; align-items: center; gap: .45rem; margin-bottom: auto; }
+.zx-tile .n { font-size: 2.5rem; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.zx-tile[data-g="ML"] .n, .zx-tile[data-g="อื่นๆ"] .n, .zx-tile[data-g="ไม่ระบุ"] .n { font-size: 1.7rem; }
+.zx-tile .p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.zx-tile .l .zx-sw { width: .7rem; height: .7rem; border-radius: 50%; }
+.zx-sharebox { background: var(--color-panel); border: 1px solid var(--edge); border-radius: 14px; padding: .7rem .85rem; display: flex; flex-direction: column; gap: .4rem; }
+.zx-sw { width: .65rem; height: .65rem; border-radius: 3px; display: inline-block; flex: none; }
+.zx-share { display: flex; height: .8rem; border-radius: 99px; overflow: hidden; gap: 2px; }
+.zx-share span { display: block; min-width: 3px; }
+.zx-legend { display: flex; flex-wrap: wrap; gap: .25rem .9rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.zx-legend span { display: inline-flex; align-items: center; gap: .35rem; }
+.zx-legend .zx-sw { border-radius: 50%; }
+
+/* bars */
+.zx-rows { display: flex; flex-direction: column; gap: .3rem; }
+.zx-row { display: grid; grid-template-columns: minmax(5rem, 10.5rem) minmax(0, 1fr) 3.2rem; align-items: center; gap: .6rem; width: 100%; background: transparent; border: 0; padding: .15rem .25rem; border-radius: 6px; text-align: left; }
+.zx-row:hover { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
+.zx-row.v { grid-template-columns: minmax(4.5rem, 8rem) minmax(0, 1fr) 6.2rem; }
+.zx-row .nm { font-size: var(--cds-font-size-caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zx-row .tt { text-align: right; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.zx-track { display: flex; gap: 2px; height: 1rem; }
+.zx-track span { display: block; height: 100%; min-width: 3px; }
+.zx-track span:first-child { border-radius: 99px 0 0 99px; } .zx-track span:last-child { border-radius: 0 99px 99px 0; } .zx-track span:only-child { border-radius: 99px; }
+.zx-track.line { height: .7rem; }
+.zx-track.line span { border-radius: 99px; }
+.zx-chart { min-height: 11rem; }
+.zx-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.zx-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.25rem 1.5rem; }
+.zx-4 .zx-row.v { grid-template-columns: 5rem minmax(1.5rem, 1fr) 5.6rem; gap: .4rem; }
+.zx-4 h3 { margin: 0 0 .4rem; font-size: var(--cds-font-size-caption); font-weight: 600; display: flex; align-items: center; gap: .4rem; }
+
+/* tables */
+.zx-tools { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+.zx-tools input { font: inherit; padding: .4rem .8rem; border: 1px solid var(--edge); border-radius: 99px; background: var(--color-bg); color: var(--color-fg); min-width: min(100%, 16rem); }
+.zx-tbl { overflow: auto; border: 1px solid var(--edge); border-radius: 12px; background: var(--color-bg); }
+.zx-tbl.tall { max-height: 26rem; }
+.zx-tbl table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.zx-tbl th { background: color-mix(in srgb, var(--color-fg) 5%, var(--color-bg)); text-align: right; padding: .55rem .65rem; border-bottom: 1px solid var(--edge); font-weight: 600; white-space: nowrap; vertical-align: bottom; }
+.zx-tbl.tall th { position: sticky; top: 0; z-index: 1; padding: 0; }
+.zx-tbl th:first-child, .zx-tbl.units th:nth-child(2), .zx-tbl.units th:nth-child(3), .zx-tbl.hosp th:nth-child(2) { text-align: left; }
+.zx-tbl th button { width: 100%; background: transparent; border: 0; padding: .55rem .65rem; text-align: inherit; cursor: pointer; font-weight: 600; white-space: nowrap; }
+.zx-tbl th[aria-sort="ascending"] button::after { content: " ▲"; font-size: .6rem; }
+.zx-tbl th[aria-sort="descending"] button::after { content: " ▼"; font-size: .6rem; }
+.zx-tbl td { padding: .45rem .65rem; border-bottom: 1px solid var(--edge); text-align: right; vertical-align: top; }
+.zx-tbl tr:last-child td { border-bottom: 0; }
+.zx-tbl td:first-child, .zx-tbl.units td:nth-child(2), .zx-tbl.units td:nth-child(3), .zx-tbl.hosp td:nth-child(2) { text-align: left; }
+.zx-tbl.units td:nth-child(2) { min-width: 14rem; }
+.zx-tbl td.z { color: var(--cds-chart-muted); }
+.zx-tbl td small { display: block; color: var(--color-fg-muted); font-size: .6875rem; }
+.zx-tbl .bar { display: block; height: .5rem; border-radius: 99px; background: var(--bar); min-width: 2px; }
+.zx-bm table { min-width: 44rem; table-layout: fixed; }
+.zx-bm th:first-child, .zx-bm td:first-child { width: 12rem; }
+.zx-bm th .h { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; }
+.zx-bm th small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: .6875rem; }
+.zx-bm td.hl, .zx-bm th.hl { background: var(--tint-gold); }
+.zx-bm tr.grp td { padding-top: .9rem; color: color-mix(in srgb, var(--g600) 65%, var(--color-fg)); font-weight: 600; font-size: var(--cds-font-size-caption); border-bottom: 0; text-align: left; }
+.zx-bm td.lbl { color: var(--color-fg-muted); }
+.zx-cmp tr.pick td { background: var(--tint-gold); }
+.zx-cmp tbody tr { cursor: pointer; }
+.zx-cmp tbody tr:hover td { background: color-mix(in srgb, var(--color-fg) 5%, var(--color-bg)); }
+.zx-cmp td:first-child { font-weight: 600; white-space: nowrap; }
+.zx-cmp td.mix { min-width: 9rem; padding-top: .7rem; }
+
+/* tooltip */
+.zt { position: absolute; z-index: 20; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: 10px; box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 18rem; }
+.zt-h { color: var(--cds-text-secondary); margin-bottom: .15rem; }
+.zt-r { display: flex; align-items: center; gap: .4rem; font-variant-numeric: tabular-nums; }
+.zt-s { width: .6rem; height: .6rem; border-radius: 50%; flex: none; }
+.zx-err { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 6rem; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.zx-err::before { content: ""; width: .375rem; height: .375rem; border-radius: 50%; background: var(--color-bad); }
+
+@media (max-width: 1100px) { .zx-c3, .zx-c4, .zx-c5, .zx-c6, .zx-c7, .zx-c8 { grid-column: span 12; } }
+@media (max-width: 820px) {
+  .zx { grid-template-columns: minmax(0, 1fr); }
+  .zx-side { position: static; max-height: none; }
+  .zx-list.wrapx { flex-direction: row; flex-wrap: wrap; }
+  .zx-list.wrapx .zx-item { width: auto; }
+  .zx-foot { margin-top: 0; }
+  .zx-row { grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr) 3rem; }
+  .zx-row.v { grid-template-columns: minmax(4.5rem, 7rem) minmax(0, 1fr) 5.6rem; }
+  .zx-sum li { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .zx-track span, .zx-share span { transition: width var(--cds-dur-slow) var(--cds-ease-out); }
+}
+
+/* patient section (age, sex, CPR, care result, destination hospital) */
+.zx-defs { display: flex; flex-wrap: wrap; gap: .3rem .5rem; margin: 0; padding: 0; list-style: none; }
+.zx-defs li { font-size: .6875rem; padding: .15rem .55rem; border-radius: 99px; background: color-mix(in srgb, var(--color-fg) 7%, transparent); color: var(--color-fg-muted); }
+.zx-defs b { color: var(--color-fg); font-weight: 600; }
+.zx-dead { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .7rem; padding: .7rem .85rem; border-radius: 12px; background: color-mix(in srgb, var(--lv-adv) 12%, var(--color-bg)); border-left: 4px solid var(--lv-adv); }
+.zx-dead .n { font-size: 1.9rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.zx-dead .p { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.zx-row.hot .nm { font-weight: 600; }
+.zx-tbl.hosp td:nth-child(2) { min-width: 15rem; white-space: normal; }
+.zx-tbl.hosp tr.none td { color: var(--color-fg-muted); font-style: italic; }
+.zx-zonesel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; }
+.zx-zonesel .zx-item { flex-direction: column; align-items: flex-start; gap: 0; padding: .4rem .5rem; border-radius: 8px; border-left: 0; border-bottom: 3px solid transparent; }
+.zx-zonesel .zx-item[aria-pressed="true"] { border-bottom-color: var(--gold); }
+.zx-zonesel .zx-item span { white-space: nowrap; font-size: .8125rem; }
+.zx-zonesel .zx-item b { font-size: .6875rem; color: #9dbdaf; font-weight: 400; }
+.zx-zonesel .zx-all { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: baseline; }
+.zx-item small.part { font-size: .625rem; color: #9dbdaf; margin-left: .3rem; }
+@media (max-width: 820px) { .zx-zonesel { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* donut charts */
+.zx-piebox { display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr); gap: .5rem 1rem; align-items: center; }
+.zx-piebox .zx-note { grid-column: 1 / -1; }
+.zx-pie { min-width: 0; }
+.zx-pie svg { display: block; width: 100%; height: auto; }
+.zx-pie path { cursor: pointer; stroke: var(--color-panel); stroke-width: 2; }
+.zx-pie path:hover, .zx-pie path.on { filter: brightness(1.08) saturate(1.1); }
+.zx-pieleg { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.zx-pieleg .it { display: grid; grid-template-columns: .7rem minmax(0, 1fr) auto 3.4rem; gap: .45rem; align-items: center; padding: .2rem .35rem; border-radius: 6px; border: 0; background: transparent; text-align: left; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+button.it { cursor: pointer; }
+.zx-pieleg .it:hover { background: color-mix(in srgb, var(--color-fg) 6%, transparent); }
+.zx-pieleg .it.on { background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.zx-pieleg .it i { width: .7rem; height: .7rem; border-radius: 50%; }
+.zx-pieleg .it .c { text-align: right; }
+.zx-pieleg .it .p { text-align: right; color: var(--color-fg-muted); }
+.zx-donutrow { display: flex; flex-direction: column; gap: .6rem; }
+.zx-donutrow .zx-pie { width: min(100%, 11rem); margin: 0 auto; }
+
+/* sex pictogram */
+.zx-sexstat { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.zx-sexstat .s { display: flex; flex-direction: column; gap: .05rem; padding: .55rem .75rem; border-radius: 12px; }
+.zx-sexstat .s.m { background: color-mix(in srgb, var(--sx-m) 13%, var(--color-bg)); }
+.zx-sexstat .s.f { background: color-mix(in srgb, var(--sx-f) 13%, var(--color-bg)); }
+.zx-sexstat .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); display: flex; align-items: center; gap: .35rem; }
+.zx-sexstat .v { font-size: 1.7rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.zx-sexstat .n { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.zx-picto { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .3rem .2rem; max-width: 22rem; }
+.zx-picto svg { display: block; width: 100%; height: auto; }
+
+/* death at scene */
+.zx-deadbox .zx-dead { flex-direction: column; align-items: flex-start; gap: .35rem; padding: 1rem 1.1rem; }
+.zx-deadbox .zx-dead .n { font-size: 2.8rem; }
+.zx-deadbox .zx-dead .pc { font-size: 1.15rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* pair benchmark */
+.zx-cmpwrap { display: flex; flex-direction: column; gap: .7rem; }
+.zx-cmphint { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .6rem .8rem; border: 1.5px dashed color-mix(in srgb, var(--color-fg) 22%, transparent); border-radius: 12px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.zx-cmphint button { font-size: var(--cds-font-size-caption); padding: .25rem .7rem; border-radius: 99px; border: 1px solid var(--edge); background: var(--color-bg); cursor: pointer; }
+.zx-pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .8rem; }
+.zx-pair { border: 1px solid var(--edge); border-radius: 14px; padding: .8rem .9rem; background: var(--color-bg); display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.zx-pair .hd { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem; align-items: start; font-size: var(--cds-font-size-caption); font-weight: 600; }
+.zx-pair .hd .a { color: var(--pa); }
+.zx-pair .hd .b { color: var(--pb); text-align: right; }
+.zx-pair .hd .vs { color: var(--color-fg-muted); font-weight: 400; }
+.zx-pair .hd .wait { color: var(--color-fg-muted); font-weight: 400; font-style: italic; text-align: right; }
+.zx-bf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6.5rem, auto) minmax(0, 1fr); gap: .5rem; align-items: center; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.zx-bf .m { text-align: center; color: var(--color-fg-muted); line-height: 1.25; }
+.zx-bf .side { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+.zx-bf .side.a { flex-direction: row-reverse; }
+.zx-bf .side .t { flex: 1; height: .55rem; display: flex; min-width: 1.5rem; }
+.zx-bf .side.a .t { justify-content: flex-end; }
+.zx-bf .side .t span { display: block; height: 100%; border-radius: 99px; min-width: 2px; }
+.zx-bf .side.a .t span { background: var(--pa); }
+.zx-bf .side.b .t span { background: var(--pb); }
+.zx-bf .side .v { white-space: nowrap; }
+.zx-bf .side .v.win { font-weight: 700; color: var(--color-fg); }
+.zx-pick { font: inherit; font-size: .6875rem; min-width: 2.4rem; padding: .15rem .45rem; border-radius: 99px; border: 1px solid var(--edge); background: var(--color-bg); cursor: pointer; white-space: nowrap; }
+.zx-pick[aria-pressed="true"] { color: #fff; border-color: transparent; }
+.zx-pick.sa[aria-pressed="true"] { background: var(--pa); }
+.zx-pick.sb[aria-pressed="true"] { background: var(--pb); }
+.zx-pick:disabled { opacity: .35; cursor: default; }
+.zx-tbl tr.picked td { background: color-mix(in srgb, var(--gold) 12%, var(--color-bg)); }
+@media (max-width: 820px) { .zx-piebox { grid-template-columns: minmax(0, 1fr); } .zx-piebox .zx-pie { max-width: 12rem; margin: 0 auto; } }
+.zx-rows.wide .zx-row.v { grid-template-columns: minmax(8rem, 17rem) minmax(0, 1fr) 6.2rem; }
+#zx-codes td:first-child { width: 2rem; color: var(--color-fg); font-weight: 600; }
+#zx-codes td:last-child { text-align: left; color: var(--color-fg-muted); }
+.zx-cmp td:last-child { min-width: 13rem; }
+@media (max-width: 1100px) and (min-width: 821px) { .zx-c3 { grid-column: span 6; } }
+
+/* CPR x outcome */
+.zx-lab2 { margin: 0 0 .45rem; font-size: var(--cds-font-size-caption); font-weight: 600; }
+.zx-cprkpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.zx-cprkpi .k { display: flex; flex-direction: column; gap: .1rem; padding: .65rem .8rem; border-radius: 12px; background: color-mix(in srgb, var(--color-fg) 5%, var(--color-bg)); min-width: 0; }
+.zx-cprkpi .k.alive { background: color-mix(in srgb, var(--o-alive) 14%, var(--color-bg)); }
+.zx-cprkpi .k.dead { background: color-mix(in srgb, var(--o-dead) 13%, var(--color-bg)); }
+.zx-cprkpi .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.35; }
+.zx-cprkpi .v { font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.zx-cprkpi .s { font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.zx-outrows { display: flex; flex-direction: column; gap: .55rem; margin-top: .5rem; }
+.zx-orow { display: grid; grid-template-columns: minmax(6.5rem, 9rem) minmax(0, 1fr) 4.6rem; gap: .6rem; align-items: center; }
+.zx-orow .nm { font-size: var(--cds-font-size-caption); line-height: 1.3; }
+.zx-orow .nm small { display: block; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.zx-orow .bar { display: flex; height: 1.6rem; border-radius: 8px; overflow: hidden; gap: 2px; }
+.zx-orow .bar span { display: flex; align-items: center; justify-content: center; min-width: 3px; font-size: .6875rem; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.zx-orow .bar span.lt { color: var(--color-fg); }
+.zx-orow .rs { text-align: right; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.zx-orow .rs b { display: block; font-size: 1.05rem; color: var(--o-alive); }
+.zx-orow .rs small { font-size: .6875rem; color: var(--color-fg-muted); }
+.zx-deadsplit { display: flex; flex-direction: column; gap: .4rem; }
+.zx-deadsplit .bar { display: flex; height: 2.2rem; border-radius: 10px; overflow: hidden; gap: 2px; }
+.zx-deadsplit .bar span { display: flex; align-items: center; padding: 0 .6rem; min-width: 3px; font-size: var(--cds-font-size-caption); font-weight: 600; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.zx-deadsplit .bar .cpr { background: color-mix(in srgb, var(--o-dead) 45%, var(--color-bg)); color: var(--color-fg); }
+.zx-deadsplit .bar .no { background: var(--o-dead); color: #fff; justify-content: flex-end; }
+.zx-deadsplit .cap { display: flex; justify-content: space-between; gap: .8rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.zx-deadsplit .cap b { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+@media (max-width: 820px) { .zx-cprkpi { grid-template-columns: minmax(0, 1fr); } }
+
+/* maps */
+.zx-map { position: relative; height: 26rem; border-radius: 12px; overflow: hidden; border: 1px solid var(--edge); background: color-mix(in srgb, #2f9e75 6%, var(--color-bg)); z-index: 0; }
+.zx-map > svg { display: block; width: 100%; height: 100%; }
+.zx-map path.d { fill-rule: evenodd; cursor: pointer; stroke: color-mix(in srgb, var(--color-fg) 35%, transparent); stroke-width: .6; }
+.zx-map path.d.inz { stroke: var(--color-fg); stroke-width: 1.3; }
+.zx-map path.d.pick { stroke: var(--gold); stroke-width: 3; }
+.zx-map .lbl { font-size: 10px; fill: var(--color-fg); pointer-events: none; paint-order: stroke; stroke: var(--color-bg); stroke-width: 2.5px; }
+.zx-sel { display: flex; align-items: center; gap: .5rem; font-size: var(--cds-font-size-caption); min-width: 0; flex: 1; }
+.zx-sel select { font: inherit; flex: 1; min-width: 0; max-width: 100%; padding: .4rem .7rem; border: 1px solid var(--edge); border-radius: 99px; background: var(--color-bg); color: var(--color-fg); }
+.zx-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.zx-chips button { font: inherit; font-size: var(--cds-font-size-caption); padding: .3rem .75rem; border-radius: 99px; border: 1px solid var(--edge); background: var(--color-bg); cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; }
+.zx-chips button i { width: .65rem; height: .65rem; border-radius: 50%; }
+.zx-chips button[aria-pressed="true"] { background: var(--g900); color: #fff; border-color: transparent; }
+.zx-mleg { display: flex; align-items: center; gap: .6rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.zx-mleg .ramp { flex: 1; max-width: 16rem; height: .6rem; border-radius: 99px; }
+.zx-mdet { display: flex; flex-direction: column; gap: .4rem; padding: .7rem .85rem; border-radius: 12px; background: color-mix(in srgb, var(--color-fg) 4%, var(--color-bg)); }
+.zx-mdet h3 { margin: 0; font-size: var(--cds-font-size-body); font-weight: 600; }
+.zx-mdet .zx-row.v { grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 6.2rem; }
+.zx-mapsrc { margin-top: -.4rem; }
+.zx-map .leaflet-container { font: inherit; }
+.zx-map .leaflet-tooltip { font-size: var(--cds-font-size-caption); }
+
+
+/* BLS meeting page */
+.zx { --ok: #2f8a6a; --mid: #e3b341; --bad: #d9434b; }
+.bx-lead { margin: 0; line-height: 1.6; color: #d6e6de; }
+.bx-lead b { color: #fff; }
+.bx-fine { margin: 0; font-size: var(--cds-font-size-caption); color: #a9c8b9; }
+.bx-rank { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .3rem; }
+.bx-rank li { display: grid; grid-template-columns: 2rem minmax(8rem, 15rem) minmax(0, 1fr) 4rem; gap: .6rem; align-items: center; padding: .35rem .5rem; border-radius: 10px; cursor: pointer; }
+.bx-rank li:hover { background: rgba(255,255,255,.07); }
+.bx-rank li.on { background: rgba(255,255,255,.13); }
+.bx-rank .no { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: .8125rem; font-weight: 700; background: rgba(255,255,255,.12); color: #fff; }
+.bx-rank li.top .no { background: var(--gold); color: #0e3b2c; }
+.bx-rank .nm { font-size: var(--cds-font-size-caption); color: #eaf3ee; line-height: 1.3; }
+.bx-rank .nm small { display: block; color: #9dbdaf; font-variant-numeric: tabular-nums; }
+.bx-rank .tr { height: .7rem; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.bx-rank .tr span { display: block; height: 100%; border-radius: 99px; }
+.bx-rank .v { text-align: right; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+.bx-rank li.bench { border-top: 1px dashed rgba(255,255,255,.25); border-radius: 0 0 10px 10px; margin-top: .2rem; }
+.bx-rank li.bench .no { background: transparent; border: 1px dashed rgba(255,255,255,.4); font-weight: 400; }
+
+.bx-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; align-content: start; min-width: 0; }
+.bx-kpi { display: flex; flex-direction: column; gap: .1rem; padding: .9rem 1rem; border-radius: 18px; background: var(--color-panel); border: 1px solid var(--edge); min-width: 0; }
+.bx-kpi .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.35; }
+.bx-kpi .v { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bx-kpi .s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.bx-kpi.good { background: color-mix(in srgb, var(--ok) 12%, var(--color-bg)); }
+.bx-kpi.warn { background: color-mix(in srgb, var(--bad) 10%, var(--color-bg)); }
+
+.bx-scale { display: flex; align-items: center; gap: .5rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bx-scale i { display: inline-block; width: 1.6rem; height: .8rem; border-radius: 4px; }
+.bx-heat table, .bx-err table { min-width: 60rem; }
+.bx-heat th, .bx-heat td, .bx-err th, .bx-err td { text-align: center; }
+.bx-heat th { font-size: .6875rem; font-weight: 600; white-space: normal; line-height: 1.25; vertical-align: bottom; min-width: 3.6rem; }
+.bx-heat tr.grp th { font-size: .6875rem; color: var(--color-fg-muted); font-weight: 600; border-bottom: 0; padding-bottom: .1rem; }
+.bx-heat td.c, .bx-err td.c { font-variant-numeric: tabular-nums; font-weight: 600; color: #15201b; padding: .45rem .3rem; }
+.bx-heat td.na, .bx-err td.na { color: var(--color-fg-muted); font-weight: 400; }
+.bx-heat td:first-child, .bx-err td:first-child, .bx-heat th:first-child, .bx-err th:first-child { text-align: left; min-width: 12rem; position: sticky; left: 0; background: var(--color-bg); z-index: 1; }
+.bx-heat td:first-child small, .bx-err td:first-child small { display: block; color: var(--color-fg-muted); font-weight: 400; }
+.bx-heat td.sc { font-weight: 700; font-size: .9375rem; }
+.bx-heat tbody tr { cursor: pointer; }
+.bx-heat tr.on td:first-child, .bx-err tr.on td:first-child { box-shadow: inset 4px 0 0 var(--gold); }
+.bx-heat tr.bench td, .bx-err tr.bench td { border-top: 2px dashed var(--edge); }
+.bx-err td.c small { display: block; font-weight: 400; font-size: .625rem; opacity: .8; }
+
+.bx-dist table { min-width: 34rem; }
+.bx-dist td.c { font-weight: 600; color: #15201b; text-align: center; font-variant-numeric: tabular-nums; }
+.bx-dist td.lead small { display: block; color: var(--color-fg-muted); }
+.bx-dist tbody tr { cursor: pointer; }
+.bx-dist tr.on td { background: var(--tint-gold); }
+
+.bx-lvl-row { display: grid; grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) 5.5rem; gap: .6rem; align-items: center; font-size: var(--cds-font-size-caption); }
+.bx-lvl-row .tt { text-align: right; font-variant-numeric: tabular-nums; }
+.bx-lvl-row .tt b { display: block; color: var(--bad); }
+@media (max-width: 820px) { .bx-kpis { grid-template-columns: minmax(0, 1fr); } .bx-rank li { grid-template-columns: 2rem minmax(0, 1fr) 3.4rem; } .bx-rank .tr { display: none; } }
+.bx-err th { white-space: normal; font-size: .6875rem; line-height: 1.25; vertical-align: bottom; min-width: 4.6rem; }
+.bx-err table { min-width: 56rem; }
+.bx-kpi:first-child { grid-column: 1 / -1; }
+.bx-dist th:nth-child(3), .bx-dist td:nth-child(3) { text-align: left; }
+.bx-dist th { white-space: normal; }
+
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<div class="zx" id="zx">
+  <aside class="zx-side" aria-label="เลือกมูลนิธิและโซน">
+    <div class="zx-brand">ประชุมหน่วย BLS<small>27 ตุลาคม 2569 · ศูนย์เอราวัณ</small></div>
+    <div>
+      <p class="zx-lab">มูลนิธิ / กู้ชีพ</p>
+      <div class="zx-list" id="bx-units" data-source="fields"></div>
+    </div>
+    <div>
+      <p class="zx-lab">โซนที่เกิดเหตุ</p>
+      <div class="zx-zonesel" id="bx-zones" data-source="fields"></div>
+    </div>
+    <div class="zx-foot" id="bx-foot">เคสระดับ BLS ปีงบประมาณ 2569 (ต.ค. 68 – ก.ย. 69) · รถศูนย์เอราวัณที่ออก BLS แสดงเป็นเกณฑ์เทียบ</div>
+  </aside>
+
+  <main class="zx-main">
+    <header class="zx-report">
+      <img class="zx-logo" src="../assets/erawan-logo.png" alt="ตราศูนย์บริการการแพทย์ฉุกเฉินกรุงเทพมหานคร (ศูนย์เอราวัณ)" width="104" height="111">
+      <h1>สรุปการออกปฏิบัติการระดับ Basic (BLS) ศูนย์เอราวัณ 1669<span>ปีงบประมาณ 2569 · การบันทึกข้อมูลและความถูกต้องของข้อมูล รายมูลนิธิ</span></h1>
+      <p id="bx-scope" data-source="fields">—</p>
+    </header>
+
+    <div class="zx-grid">
+      <section class="zx-box zx-t1 zx-c7" id="bx-praise-box" data-source="fields errors" aria-labelledby="bx-praise-h">
+        <span class="zx-role">ขอชื่นชม</span>
+        <h2 id="bx-praise-h">มูลนิธิที่บันทึกข้อมูลครบที่สุด</h2>
+        <p class="bx-lead" id="bx-praise-lead"></p>
+        <ol class="bx-rank" id="bx-rank"></ol>
+        <p class="bx-fine" id="bx-rank-note"></p>
+      </section>
+      <div class="zx-c5 bx-kpis" id="bx-kpis" data-source="fields errors levels"></div>
+    </div>
+
+    <p class="zx-sec">ช่องที่ยังไม่ได้บันทึก รายมูลนิธิ <small>% ที่บันทึก คิดเฉพาะเคสที่ช่องนั้นเกี่ยวข้อง</small></p>
+    <div class="zx-grid">
+      <section class="zx-box zx-t2 zx-c12" id="bx-heat-box" data-source="fields" aria-labelledby="bx-heat-h">
+        <span class="zx-role">ตัวชี้วัดหลัก</span>
+        <h2 id="bx-heat-h">ความครบของข้อมูลแต่ละช่อง</h2>
+        <div class="bx-scale" id="bx-scale"></div>
+        <div class="zx-tbl bx-heat"><table id="bx-heat"><thead></thead><tbody></tbody></table></div>
+        <p class="zx-note" id="bx-heat-note"></p>
+      </section>
+    </div>
+
+    <p class="zx-sec">ตามพื้นที่ที่ออกเหตุ <small>ใครออกเหตุในเขตไหน และบันทึกครบแค่ไหน</small></p>
+    <div class="zx-grid">
+      <section class="zx-box zx-t2 zx-c5" id="bx-map-box" data-source="fields geo" aria-labelledby="bx-map-h">
+        <span class="zx-role">แผนที่</span>
+        <h2 id="bx-map-h">ความครบของข้อมูลรายเขต</h2>
+        <p class="zx-note" id="bx-map-note"></p>
+        <div class="zx-map" id="bx-map" role="img" aria-label="แผนที่ความครบของข้อมูลแยกตามเขตที่เกิดเหตุ"></div>
+        <div class="zx-mleg" id="bx-map-leg"></div>
+      </section>
+      <section class="zx-box zx-t2 zx-c7" id="bx-dist-box" data-source="fields" aria-labelledby="bx-dist-h">
+        <span class="zx-role">ตัวชี้วัดหลัก</span>
+        <h2 id="bx-dist-h">รายเขต: มูลนิธิหลักในพื้นที่และความครบของข้อมูล</h2>
+        <p class="zx-note" id="bx-dist-note"></p>
+        <div class="zx-tbl tall bx-dist"><table id="bx-dist"><thead></thead><tbody></tbody></table></div>
+      </section>
+    </div>
+
+    <p class="zx-sec">Data error <small>ข้อมูลที่ลงผิดหรือทำให้ตัวเลขเพี้ยน</small></p>
+    <div class="zx-grid">
+      <section class="zx-box zx-t2 zx-c5" id="bx-lvl-box" data-source="levels errors" aria-labelledby="bx-lvl-h">
+        <span class="zx-role">ตัวชี้วัดหลัก</span>
+        <h2 id="bx-lvl-h">ลงระดับหน่วยไม่ใช่ BLS</h2>
+        <p class="zx-note">ทุกเคสของมูลนิธิ/กู้ชีพ · ALS ของมูลนิธิร่วมกตัญญูไม่นับเป็น error</p>
+        <div class="zx-legend" id="bx-lvl-leg"></div>
+        <div class="zx-rows" id="bx-lvl"></div>
+      </section>
+      <section class="zx-box zx-t2 zx-c7" id="bx-err-box" data-source="errors" aria-labelledby="bx-err-h">
+        <span class="zx-role">ตัวชี้วัดหลัก</span>
+        <h2 id="bx-err-h">เลขไมล์ เวลา และอายุที่ผิดปกติ</h2>
+        <p class="zx-note">จำนวนเคส (ต่อ 1,000 เคสที่ตรวจได้) · ตรวจเฉพาะเคสที่มีตัวเลขในช่องนั้น</p>
+        <div class="zx-tbl bx-err"><table id="bx-err"><thead></thead><tbody></tbody></table></div>
+      </section>
+
+      <details class="zx-box zx-t4 zx-c4" id="bx-flow-box" data-source="meta">
+        <summary>ที่มาข้อมูลและการคัดเคส</summary>
+        <span class="zx-role">อ้างอิง</span>
+        <div class="zx-body">
+          <p>ไฟล์ Data การออกเหตุ ศูนย์เอราวัณ ปีงบประมาณ 2569 · คัดเคสด้วยนิยามเดียวกับรายงานหลัก แต่เก็บเคสที่ไม่มีข้อมูลพื้นที่ไว้ (แสดงเป็น “ไม่ระบุพื้นที่”)</p>
+          <table id="bx-flow"><tbody></tbody></table>
+        </div>
+      </details>
+      <details class="zx-box zx-t4 zx-c4" open>
+        <summary>นิยาม “ช่องที่ต้องบันทึก”</summary>
+        <span class="zx-role">อ้างอิง</span>
+        <div class="zx-body">
+          <dl style="margin:0">
+            <dt>ทุกเคสที่ออก</dt><dd>รถที่ออก · ผลการปฏิบัติงาน · ในพื้นที่/นอกพื้นที่ · เขต/แขวง · เวลาออกจากฐาน ถึงที่เกิดเหตุ กลับถึงฐาน · เลขไมล์ออกจากฐาน ถึงจุดเกิดเหตุ กลับถึงฐาน</dd>
+            <dt>เคสที่ “พบเหตุ”</dt><dd>อายุ · เพศ · ผลการดูแลรักษาเบื้องต้น · รหัสอาการ ณ จุดเกิดเหตุ</dd>
+            <dt>เคสพบเหตุที่ควรนำส่ง</dt><dd>โรงพยาบาลที่นำส่ง · เลขไมล์ถึงโรงพยาบาล · รหัสอาการ ณ ห้องฉุกเฉิน (ไม่นับเคสที่ลง “เสียชีวิต ณ จุดเกิดเหตุ” หรือ “ไม่มีการรักษา”)</dd>
+            <dt>ค่าว่างหรือ 0</dt><dd>นับเป็นไม่บันทึก · เคสที่ไม่บันทึกผลปฏิบัติงาน จะไม่ถูกนับว่าขาดข้อมูลผู้ป่วย (เพราะไม่รู้ว่าพบเหตุหรือไม่)</dd>
+            <dt>คะแนนความครบ</dt><dd>จำนวนช่องที่บันทึก ÷ จำนวนช่องที่ต้องบันทึก รวมทุกช่อง</dd>
+          </dl>
+        </div>
+      </details>
+      <details class="zx-box zx-t4 zx-c4" open>
+        <summary>เกณฑ์ data error</summary>
+        <span class="zx-role">อ้างอิง</span>
+        <div class="zx-body">
+          <dl style="margin:0">
+            <dt>ระดับหน่วย</dt><dd>มูลนิธิ/กู้ชีพลงระดับอื่นที่ไม่ใช่ BLS หรือเว้นว่าง (ยกเว้น ALS ของมูลนิธิร่วมกตัญญู)</dd>
+            <dt>เลขไมล์</dt><dd>ถึงจุดเกิดเหตุ &gt; 40 กม. · ออกจากฐาน→กลับฐาน &gt; 100 กม. · เลขช่องหลังน้อยกว่าช่องก่อน · ทุกช่องที่กรอกเท่ากัน (อย่างน้อย 3 ช่อง)</dd>
+            <dt>เวลา</dt><dd>สั่งการ→ถึงเหตุ 0 นาที หรือ &gt; 120 นาที · เวลาออกจากฐานเท่ากับเวลาถึงเหตุ · เวลาย้อนลำดับ (เช่น ออกจากฐาน 19:00 ถึงเหตุ 08:00) ไม่นับการข้ามเที่ยงคืน</dd>
+            <dt>อายุ</dt><dd>มากกว่า 110 ปี</dd>
+            <dt>รายการเคสพร้อมเลขปฏิบัติการ</dt><dd>แยกเป็นไฟล์ Excel สำหรับส่งให้แต่ละมูลนิธิ ไม่เผยแพร่บนหน้านี้</dd>
+          </dl>
+        </div>
+      </details>
+    </div>
+    <div class="zx-err" id="zx-err" hidden>โหลดข้อมูลไม่สำเร็จ</div>
+  </main>
+  <div class="zt" id="zx-tip" hidden></div>
+</div>
+
+</div>
+<script>
+/* minimal stand-in for the Claude Dashboard `dash` API: loads data/<id>.json */
+(function () {
+  const ids = ["fields", "errors", "levels", "meta", "geo"];
+  const state = {};
+  const subs = [];
+  const fire = () => subs.forEach((fn) => fn());
+  ids.forEach((id) => {
+    state[id] = { status: 'loading', data: [] };
+    fetch('data/' + id + '.json', { cache: 'no-cache' })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((d) => { state[id] = { status: 'ok', data: d }; fire(); })
+      .catch((e) => { state[id] = { status: 'error', data: [], message: String(e) }; fire(); });
+  });
+  let t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fire, 150); });
+  window.dash = {
+    data: (id) => state[id] || { status: 'missing', data: [] },
+    onData: (fn) => { subs.push(fn); fn(); }
+  };
+})();
+</script>
+<script>
+(function () {
+  const EBENCH = 'ศูนย์เอราวัณ (เกณฑ์เทียบ)';
+  const ALS_OK = 'มูลนิธิร่วมกตัญญู';
+  const MIN_CASES = 50;
+  const LVLS = [['Basic', 'BLS', '#2f8a6a'], ['Advance', 'ALS', '#d9434b'], ['ML', 'ML', '#22e36a'], ['FR', 'FR', '#ecc86f'], ['CLS', 'CLS', '#9a6a10'], ['ERB', 'ERB', '#6b4f12'], ['ไม่ระบุ', 'เว้นว่าง', '#98a4ad']];
+  const fmt = d3.format(',');
+  const pct = d3.format('.0%');
+  const pct1 = d3.format('.1%');
+  const $ = (id) => document.getElementById(id);
+  const wrap = $('zx');
+  const tipEl = $('zx-tip');
+  let unit = 'all';
+  let zone = 'all';
+  let F = [], E = [], LV = [], META = [], GEO = [];
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  const short = (s) => s.replace(/^มูลนิธิ/, '').replace(/^ศูนย์เอราวัณ \(เกณฑ์เทียบ\)$/, 'ศูนย์เอราวัณ (เทียบ)');
+  const share = (n, d) => (d ? pct1(n / d) : '—');
+
+  /* tooltip */
+  function showTip(ev, title, lines) {
+    tipEl.replaceChildren(el('div', 'zt-h', title));
+    lines.forEach((l) => { const r = el('div', 'zt-r'); r.appendChild(el('span', null, l)); tipEl.appendChild(r); });
+    tipEl.hidden = false;
+    moveTip(ev);
+  }
+  function moveTip(ev) {
+    const w = wrap.getBoundingClientRect();
+    let x = ev.clientX - w.left + 14;
+    const tw = tipEl.offsetWidth;
+    if (x + tw > w.width - 4) x = ev.clientX - w.left - tw - 14;
+    tipEl.style.left = Math.max(4, x) + 'px';
+    tipEl.style.top = (ev.clientY - w.top + 14) + 'px';
+  }
+  function hideTip() { tipEl.hidden = true; }
+  function hover(node, title, lines) {
+    node.addEventListener('mouseenter', (e) => showTip(e, title, lines));
+    node.addEventListener('mousemove', moveTip);
+    node.addEventListener('mouseleave', hideTip);
+  }
+
+  /* red → amber → green for completeness (0–1) */
+  function lerpHex(a, b) {
+    const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const A = p(a), B = p(b);
+    return (t) => '#' + A.map((v, i) => Math.round(v + (B[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join('');
+  }
+  const lo = lerpHex('#f2a5a5', '#f6d77a'), hi = lerpHex('#f6d77a', '#8fd3b0');
+  const okColor = (t) => (t < 0.7 ? lo(t / 0.7) : hi((t - 0.7) / 0.3));
+  const errColor = lerpHex('#f4f1ea', '#f08c8c');
+
+  const inZone = (r) => zone === 'all' || +r.zone === zone;
+  const isFd = (u) => u !== EBENCH;
+
+  /* sum req/filled by key */
+  function sumFields(filter, key) {
+    const m = new Map();
+    F.forEach((r) => {
+      if (!inZone(r) || !filter(r)) return;
+      const k = key(r);
+      let x = m.get(k);
+      if (!x) { x = { req: 0, filled: 0 }; m.set(k, x); }
+      x.req += +r.req; x.filled += +r.filled;
+    });
+    return m;
+  }
+  const casesOf = (filter, key) => {
+    const m = new Map();
+    F.forEach((r) => { if (r.field === 'vehicle' && inZone(r) && filter(r)) { const k = key(r); m.set(k, (m.get(k) || 0) + +r.req); } });
+    return m;
+  };
+  const metaOf = (kind) => META.filter((r) => r.kind === kind);
+
+  function renderSide() {
+    const cnt = casesOf(() => true, (r) => r.unit);
+    const ub = $('bx-units');
+    ub.replaceChildren();
+    const mk = (box, label, n, on, fn, cls) => {
+      const b = el('button', 'zx-item' + (cls ? ' ' + cls : ''));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(on));
+      b.append(el('span', null, label), el('b', null, fmt(n)));
+      b.addEventListener('click', fn);
+      box.appendChild(b);
+    };
+    const fdTotal = d3.sum([...cnt.entries()].filter((e) => isFd(e[0])), (e) => e[1]);
+    mk(ub, 'ทุกมูลนิธิ / กู้ชีพ', fdTotal, unit === 'all', () => setUnit('all'));
+    [...cnt.entries()].filter((e) => isFd(e[0])).sort((a, b) => b[1] - a[1]).forEach(([u, n]) => mk(ub, short(u), n, unit === u, () => setUnit(unit === u ? 'all' : u)));
+    if (cnt.get(EBENCH)) mk(ub, 'ศูนย์เอราวัณ (เกณฑ์เทียบ)', cnt.get(EBENCH), unit === EBENCH, () => setUnit(unit === EBENCH ? 'all' : EBENCH));
+    const zc = new Map();
+    F.forEach((r) => { if (r.field === 'vehicle' && (unit === 'all' ? isFd(r.unit) : r.unit === unit)) zc.set(+r.zone, (zc.get(+r.zone) || 0) + +r.req); });
+    const zb = $('bx-zones');
+    zb.replaceChildren();
+    mk(zb, 'ทั้ง กทม.', d3.sum([...zc.values()]), zone === 'all', () => setZone('all'), 'zx-all');
+    d3.range(1, 12).forEach((z) => mk(zb, 'Zone ' + z, zc.get(z) || 0, zone === z, () => setZone(zone === z ? 'all' : z)));
+    if (zc.get(0)) mk(zb, 'ไม่ระบุพื้นที่', zc.get(0), zone === 0, () => setZone(zone === 0 ? 'all' : 0), 'zx-all');
+    $('bx-scope').textContent = 'ข้อมูล ต.ค. 68 – ก.ย. 69 · ' + (zone === 'all' ? 'ทั้ง กทม.' : zone === 0 ? 'เคสที่ไม่ระบุพื้นที่' : 'Zone ' + zone) + ' · ' + (unit === 'all' ? 'ทุกมูลนิธิ/กู้ชีพ' : unit);
+  }
+
+  function ranking() {
+    const byU = sumFields(() => true, (r) => r.unit);
+    const cases = casesOf(() => true, (r) => r.unit);
+    return [...byU.entries()].map(([u, x]) => ({ u, score: x.req ? x.filled / x.req : 0, cases: cases.get(u) || 0, req: x.req, filled: x.filled }));
+  }
+
+  function renderPraise() {
+    const all = ranking();
+    const fd = all.filter((x) => isFd(x.u) && x.cases >= MIN_CASES).sort((a, b) => b.score - a.score);
+    const bench = all.find((x) => x.u === EBENCH);
+    const good = fd.filter((x) => x.score >= 0.9);
+    const lead = $('bx-praise-lead');
+    lead.replaceChildren();
+    if (good.length) {
+      lead.append(document.createTextNode('ขอชื่นชม '));
+      good.forEach((x, i) => { if (i) lead.append(document.createTextNode(i === good.length - 1 ? ' และ ' : ' · ')); lead.append(el('b', null, x.u)); });
+      lead.append(document.createTextNode(' ที่บันทึกข้อมูลครบเกิน 90% ของช่องที่ต้องบันทึก'));
+    } else {
+      lead.append(document.createTextNode('ยังไม่มีมูลนิธิที่บันทึกข้อมูลครบเกิน 90% ในพื้นที่นี้'));
+    }
+    const ol = $('bx-rank');
+    ol.replaceChildren();
+    const row = (x, i, cls) => {
+      const li = el('li', cls + (unit === x.u ? ' on' : ''));
+      const nm = el('span', 'nm', x.u === EBENCH ? 'ศูนย์เอราวัณ (เกณฑ์เทียบ)' : x.u);
+      nm.appendChild(el('small', null, fmt(x.cases) + ' เคส BLS'));
+      const tr = el('span', 'tr'); const sp = el('span'); sp.style.width = (x.score * 100) + '%'; sp.style.background = okColor(x.score); tr.appendChild(sp);
+      li.append(el('span', 'no', i), nm, tr, el('span', 'v', pct(x.score)));
+      li.addEventListener('click', () => setUnit(unit === x.u ? 'all' : x.u));
+      hover(li, x.u, ['บันทึก ' + fmt(x.filled) + ' จาก ' + fmt(x.req) + ' ช่องที่ต้องบันทึก', 'คะแนนความครบ ' + pct1(x.score)]);
+      ol.appendChild(li);
+    };
+    fd.forEach((x, i) => row(x, String(i + 1), x.score >= 0.9 ? 'top' : ''));
+    if (bench && bench.cases) row(bench, '—', 'bench');
+    const small = all.filter((x) => isFd(x.u) && x.cases > 0 && x.cases < MIN_CASES);
+    $('bx-rank-note').textContent = 'คะแนนความครบ = ช่องที่บันทึก ÷ ช่องที่ต้องบันทึก (นิยามท้ายหน้า)' + (small.length ? ' · ไม่จัดอันดับหน่วยที่มีน้อยกว่า ' + MIN_CASES + ' เคสในพื้นที่นี้: ' + small.map((x) => short(x.u)).join(', ') : '');
+  }
+
+  function renderKpis() {
+    const pick = (r) => (unit === 'all' ? isFd(r.unit) : r.unit === unit);
+    const cases = d3.sum([...casesOf(pick, () => 1).values()]);
+    const f = sumFields(pick, () => 1).get(1) || { req: 0, filled: 0 };
+    const t = sumFields((r) => pick(r) && /^t_/.test(r.field), () => 1).get(1) || { req: 0, filled: 0 };
+    let en = 0, lvN = 0, lvB = 0;
+    E.forEach((r) => {
+      if (!inZone(r) || !pick(r)) return;
+      if (r.err === 'level') { lvN += +r.n; lvB += +r.base; } else en += +r.n;
+    });
+    const box = $('bx-kpis');
+    box.replaceChildren();
+    const k = (cls, l, v, s) => { const d = el('div', 'bx-kpi ' + cls); d.append(el('span', 'l', l), el('span', 'v', v), el('span', 's', s)); box.appendChild(d); };
+    k('', 'เคส BLS' + (unit === 'all' ? ' ของมูลนิธิ/กู้ชีพ' : ''), fmt(cases), 'ปีงบประมาณ 2569');
+    k(f.req && f.filled / f.req >= 0.9 ? 'good' : 'warn', 'บันทึกครบ (ทุกช่องที่ต้องบันทึก)', f.req ? pct1(f.filled / f.req) : '—', fmt(f.req - f.filled) + ' ช่องยังว่าง');
+    k(t.req && t.filled / t.req >= 0.9 ? 'good' : 'warn', 'บันทึกเวลาหลังสั่งการ (ออกฐาน · ถึงเหตุ · กลับฐาน)', t.req ? pct1(t.filled / t.req) : '—', fmt(t.req - t.filled) + ' ช่องยังว่าง');
+    k(lvN ? 'warn' : 'good', 'ลงระดับหน่วยไม่ใช่ BLS / เว้นว่าง', fmt(lvN), share(lvN, lvB) + ' ของเคสมูลนิธิทุกระดับ');
+    k(en ? 'warn' : 'good', 'เคสที่เลขไมล์/เวลา/อายุผิดปกติ', fmt(en), 'นับซ้ำได้ถ้าเคสเดียวผิดหลายข้อ');
+  }
+
+  function renderHeat() {
+    const fields = metaOf('field');
+    const groups = [];
+    fields.forEach((f) => { const g = groups.find((x) => x.g === f.group); if (g) g.n++; else groups.push({ g: f.group, n: 1 }); });
+    const t = $('bx-heat');
+    const g1 = el('tr', 'grp');
+    g1.appendChild(el('th', null, ''));
+    g1.appendChild(el('th', null, ''));
+    groups.forEach((g) => { const th = el('th', null, g.g); th.colSpan = g.n; g1.appendChild(th); });
+    const h = el('tr');
+    h.append(el('th', null, 'มูลนิธิ / กู้ชีพ'), el('th', null, 'คะแนนรวม'));
+    fields.forEach((f) => h.appendChild(el('th', null, f.label)));
+    t.tHead.replaceChildren(g1, h);
+    const cell = sumFields(() => true, (r) => r.unit + '|' + r.field);
+    const rank = ranking().filter((x) => x.cases > 0);
+    const fd = rank.filter((x) => isFd(x.u)).sort((a, b) => b.score - a.score);
+    const bench = rank.filter((x) => !isFd(x.u));
+    const tb = t.tBodies[0];
+    tb.replaceChildren();
+    fd.concat(bench).forEach((x) => {
+      const tr = el('tr', (isFd(x.u) ? '' : 'bench') + (unit === x.u ? ' on' : ''));
+      const td0 = el('td', null, x.u === EBENCH ? 'ศูนย์เอราวัณ (เกณฑ์เทียบ)' : x.u);
+      td0.appendChild(el('small', null, fmt(x.cases) + ' เคส'));
+      tr.appendChild(td0);
+      const sc = el('td', 'c sc', pct(x.score)); sc.style.background = okColor(x.score); tr.appendChild(sc);
+      fields.forEach((f) => {
+        const c = cell.get(x.u + '|' + f.key);
+        if (!c || !c.req) { tr.appendChild(el('td', 'na', '—')); return; }
+        const v = c.filled / c.req;
+        const td = el('td', 'c', pct(v));
+        td.style.background = okColor(v);
+        hover(td, short(x.u) + ' · ' + f.label, ['บันทึก ' + fmt(c.filled) + ' จาก ' + fmt(c.req) + ' เคสที่เกี่ยวข้อง', 'ยังว่าง ' + fmt(c.req - c.filled) + ' เคส']);
+        tr.appendChild(td);
+      });
+      tr.addEventListener('click', () => setUnit(unit === x.u ? 'all' : x.u));
+      tb.appendChild(tr);
+    });
+    const sc = $('bx-scale');
+    sc.replaceChildren(el('span', null, 'ระดับสี'));
+    [[0.3, '< 50%'], [0.75, '70–90%'], [1, '≥ 90%']].forEach(([v, l]) => { const i = el('i'); i.style.background = okColor(v); sc.append(i, el('span', null, l)); });
+    $('bx-heat-note').textContent = 'กดแถวเพื่อดูเฉพาะมูลนิธินั้นในส่วนพื้นที่และ data error · เวลาและเลขไมล์คิดจากทุกเคสที่ออก · ข้อมูลผู้ป่วยคิดจากเคสที่ “พบเหตุ” · การนำส่งคิดจากเคสพบเหตุที่ไม่ได้ลงว่าเสียชีวิต ณ จุดเกิดเหตุหรือไม่มีการรักษา';
+  }
+
+  /* ---- area ---- */
+  const polys = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []);
+  const mercY = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+  function fitProjection(features, W, H, pad) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    features.forEach((f) => polys(f.geometry).forEach((poly) => poly[0].forEach(([lon, lat]) => {
+      const y = mercY(lat);
+      if (lon < x0) x0 = lon; if (lon > x1) x1 = lon; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    })));
+    const kx = (x1 - x0) * Math.PI / 180;
+    const k = Math.min((W - 2 * pad) / (kx || 1), (H - 2 * pad) / ((y1 - y0) || 1));
+    const ox = (W - kx * k) / 2, oy = (H - (y1 - y0) * k) / 2;
+    const pt = ([lon, lat]) => [ox + (lon - x0) * Math.PI / 180 * k, oy + (y1 - mercY(lat)) * k];
+    return (f) => polys(f.geometry).map((poly) => poly.map((ring) => 'M' + ring.map((c) => pt(c).map((v) => v.toFixed(1)).join(',')).join('L') + 'Z').join('')).join('');
+  }
+  function renderArea() {
+    const pick = (r) => (unit === 'all' ? isFd(r.unit) : r.unit === unit);
+    const byD = sumFields(pick, (r) => r.district);
+    const casesD = casesOf(pick, (r) => r.district);
+    const zoneOfD = new Map();
+    F.forEach((r) => { if (+r.zone) { const s = zoneOfD.get(r.district) || new Set(); s.add(+r.zone); zoneOfD.set(r.district, s); } });
+    const scopeD = (d) => zone === 'all' || (zoneOfD.get(d) || new Set()).has(zone);
+
+    // map
+    const box = $('bx-map');
+    box.replaceChildren();
+    const W = box.clientWidth, H = box.clientHeight;
+    if (W && H && GEO.length) {
+      const feats = GEO.map((g) => ({ district: g.district, geometry: typeof g.geometry === 'string' ? JSON.parse(g.geometry) : g.geometry }));
+      const focus = feats.filter((f) => scopeD(f.district));
+      const path = fitProjection(focus.length && zone !== 0 ? focus : feats, W, H, 8);
+      const svg = d3.select(box).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H);
+      feats.forEach((f) => {
+        const x = byD.get(f.district);
+        const v = x && x.req ? x.filled / x.req : null;
+        const n = casesD.get(f.district) || 0;
+        const p = svg.append('path').attr('d', path(f)).attr('class', 'd' + (zone !== 'all' && scopeD(f.district) ? ' inz' : '')).style('fill', v == null || n < 20 ? 'transparent' : okColor(v));
+        p.on('mouseenter', (e) => showTip(e, 'เขต' + f.district, [fmt(n) + ' เคส BLS', v == null ? 'ไม่มีเคส' : 'บันทึกครบ ' + pct1(v)])).on('mousemove', moveTip).on('mouseleave', hideTip);
+      });
+    }
+    $('bx-map-note').textContent = (unit === 'all' ? 'ทุกมูลนิธิ/กู้ชีพ' : short(unit)) + ' · สีตามคะแนนความครบ · เขตที่มีน้อยกว่า 20 เคสไม่ระบายสี';
+    const leg = $('bx-map-leg');
+    leg.replaceChildren();
+    const r = el('span', 'ramp');
+    r.style.background = 'linear-gradient(90deg,' + [0, 0.35, 0.7, 0.85, 1].map(okColor).join(',') + ')';
+    leg.append(el('span', null, '0%'), r, el('span', null, '100% ครบ'));
+
+    // district table: who works here, and how complete
+    const lead = new Map();
+    F.forEach((r) => {
+      if (r.field !== 'vehicle' || !inZone(r) || !isFd(r.unit)) return;
+      const m = lead.get(r.district) || new Map();
+      m.set(r.unit, (m.get(r.unit) || 0) + +r.req);
+      lead.set(r.district, m);
+    });
+    const allD = sumFields((r) => isFd(r.unit), (r) => r.district);
+    const t = $('bx-dist');
+    const h = el('tr');
+    ['เขต', 'เคส BLS (มูลนิธิ)', 'มูลนิธิหลักในเขต', 'ครบ (ทุกมูลนิธิ)'].concat(unit === 'all' ? [] : [short(unit) + ' · เคส', short(unit) + ' · ครบ']).forEach((x) => h.appendChild(el('th', null, x)));
+    t.tHead.replaceChildren(h);
+    const tb = t.tBodies[0];
+    tb.replaceChildren();
+    const rows = [...lead.entries()].map(([d, m]) => {
+      const tot = d3.sum([...m.values()]);
+      const top = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
+      return { d, tot, top, a: allD.get(d) };
+    }).filter((x) => x.tot > 0).sort((a, b) => b.tot - a.tot);
+    rows.forEach((x) => {
+      const tr = el('tr');
+      tr.appendChild(el('td', null, x.d));
+      tr.appendChild(el('td', null, fmt(x.tot)));
+      const ld = el('td', 'lead', short(x.top[0]));
+      ld.appendChild(el('small', null, share(x.top[1], x.tot) + ' ของเคสในเขต'));
+      tr.appendChild(ld);
+      const v = x.a && x.a.req ? x.a.filled / x.a.req : null;
+      const c = el('td', 'c', v == null ? '—' : pct(v)); if (v != null) c.style.background = okColor(v); tr.appendChild(c);
+      if (unit !== 'all') {
+        const n = casesD.get(x.d) || 0, u = byD.get(x.d);
+        tr.appendChild(el('td', null, fmt(n)));
+        const uv = u && u.req ? u.filled / u.req : null;
+        const c2 = el('td', 'c', uv == null || !n ? '—' : pct(uv)); if (uv != null && n) c2.style.background = okColor(uv); tr.appendChild(c2);
+      }
+      const others = [...lead.get(x.d).entries()].sort((a, b) => b[1] - a[1]).map(([u, n]) => short(u) + ' ' + fmt(n));
+      hover(tr, 'เขต' + x.d, others);
+      tb.appendChild(tr);
+    });
+    $('bx-dist-note').textContent = 'เรียงตามจำนวนเคส · “มูลนิธิหลัก” คือหน่วยที่ออกเหตุในเขตนั้นมากที่สุด ใช้ดูว่าเขตที่ข้อมูลขาดเป็นพื้นที่ของมูลนิธิใด · วางเมาส์เพื่อดูทุกหน่วยในเขต';
+  }
+
+  /* ---- errors ---- */
+  function renderLevels() {
+    const leg = $('bx-lvl-leg');
+    leg.replaceChildren();
+    LVLS.forEach(([, l, c]) => { const s = el('span'); const i = el('i', 'zx-sw'); i.style.background = c; s.append(i, el('span', null, l)); leg.appendChild(s); });
+    const by = new Map();
+    LV.forEach((r) => {
+      if (!inZone(r)) return;
+      const m = by.get(r.unit) || new Map();
+      m.set(r.level, (m.get(r.level) || 0) + +r.n);
+      by.set(r.unit, m);
+    });
+    const box = $('bx-lvl');
+    box.replaceChildren();
+    [...by.entries()].map(([u, m]) => {
+      const tot = d3.sum([...m.values()]);
+      const bad = tot - (m.get('Basic') || 0) - (u === ALS_OK ? (m.get('Advance') || 0) : 0);
+      return { u, m, tot, bad };
+    }).filter((x) => x.tot >= 20).sort((a, b) => b.bad / b.tot - a.bad / a.tot).forEach((x) => {
+      const row = el('div', 'bx-lvl-row');
+      row.appendChild(el('span', null, short(x.u)));
+      const tr = el('div', 'zx-track');
+      LVLS.forEach(([k, , c]) => { const v = x.m.get(k) || 0; if (!v) return; const s = el('span'); s.style.width = (v / x.tot * 100) + '%'; s.style.background = c; tr.appendChild(s); });
+      row.appendChild(tr);
+      const tt = el('span', 'tt');
+      tt.append(el('b', null, fmt(x.bad)), document.createTextNode(share(x.bad, x.tot)));
+      row.appendChild(tt);
+      hover(row, x.u + ' · ' + fmt(x.tot) + ' เคส', LVLS.map(([k, l]) => l + ': ' + fmt(x.m.get(k) || 0)).concat(['ไม่ใช่ BLS' + (x.u === ALS_OK ? ' (ไม่นับ ALS)' : '') + ': ' + fmt(x.bad)]));
+      box.appendChild(row);
+    });
+  }
+  function renderErrors() {
+    const errs = metaOf('error').filter((e) => e.key !== 'level');
+    const t = $('bx-err');
+    const h = el('tr');
+    h.appendChild(el('th', null, 'หน่วย'));
+    errs.forEach((e) => h.appendChild(el('th', null, e.label)));
+    h.appendChild(el('th', null, 'รวม'));
+    t.tHead.replaceChildren(h);
+    const m = new Map();
+    E.forEach((r) => {
+      if (!inZone(r) || r.err === 'level') return;
+      const k = r.unit + '|' + r.err;
+      const x = m.get(k) || { n: 0, base: 0 };
+      x.n += +r.n; x.base += +r.base;
+      m.set(k, x);
+    });
+    const units = ranking().filter((x) => x.cases > 0);
+    const order = units.filter((x) => isFd(x.u)).sort((a, b) => b.cases - a.cases).concat(units.filter((x) => !isFd(x.u)));
+    const tb = t.tBodies[0];
+    tb.replaceChildren();
+    order.forEach((x) => {
+      const tr = el('tr', (isFd(x.u) ? '' : 'bench') + (unit === x.u ? ' on' : ''));
+      const td0 = el('td', null, x.u === EBENCH ? 'ศูนย์เอราวัณ (เกณฑ์เทียบ)' : x.u);
+      td0.appendChild(el('small', null, fmt(x.cases) + ' เคส'));
+      tr.appendChild(td0);
+      let sum = 0;
+      errs.forEach((e) => {
+        const c = m.get(x.u + '|' + e.key);
+        if (!c || !c.base) { tr.appendChild(el('td', 'na', '—')); return; }
+        sum += c.n;
+        const rate = c.n / c.base * 1000;
+        const td = el('td', 'c' + (c.n ? '' : ' na'), fmt(c.n));
+        // rates on fewer than 30 checkable cases are shown without colour: too few to compare
+        if (c.n) { td.appendChild(el('small', null, c.base < 30 ? 'ตรวจได้ ' + c.base + ' เคส' : d3.format('.1f')(rate) + '/1,000')); if (c.base >= 30) td.style.background = errColor(Math.min(1, rate / 50)); }
+        hover(td, short(x.u) + ' · ' + e.label, [fmt(c.n) + ' เคส จาก ' + fmt(c.base) + ' เคสที่ตรวจได้']);
+        tr.appendChild(td);
+      });
+      tr.appendChild(el('td', 'c', fmt(sum)));
+      tb.appendChild(tr);
+    });
+  }
+
+  function renderFlow() {
+    const tb = $('bx-flow').tBodies[0];
+    tb.replaceChildren();
+    metaOf('step').forEach((r) => {
+      const tr = el('tr');
+      tr.append(el('td', null, r.label), el('td', null, (r.key === 'drop' ? '−' : '') + fmt(+r.n)));
+      tb.appendChild(tr);
+    });
+  }
+
+  function setUnit(u) { unit = u; draw(); }
+  function setZone(z) { zone = z; draw(); }
+
+  function draw() {
+    const ds = ['fields', 'errors', 'levels', 'meta', 'geo'].map((k) => dash.data(k));
+    const err = $('zx-err');
+    if (ds.some((d) => d.status !== 'ok')) { err.hidden = ds.some((d) => d.status === 'loading'); return; }
+    err.hidden = true;
+    [F, E, LV, META, GEO] = ds.map((d) => d.data);
+    renderSide();
+    renderPraise();
+    renderKpis();
+    renderHeat();
+    renderArea();
+    renderLevels();
+    renderErrors();
+    renderFlow();
+  }
+  dash.onData(draw);
+})();
+
+</script>
+</body>
+</html>
