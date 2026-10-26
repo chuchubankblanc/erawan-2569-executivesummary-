@@ -23,7 +23,7 @@ PAGES = {
              'title': 'Executive Summary ศูนย์เอราวัณ 2569', 'artifact': 'build/artifact_index.html',
              'ids': ['cases', 'traits', 'units', 'zones', 'screening', 'unitstats', 'hospstats', 'codes', 'unitmap', 'colormap', 'geo']},
     'bls': {'src': (('style.css', 'bls_style.css'), 'bls_body.html', 'bls_app.js'), 'out': 'docs/bls/index.html', 'assets': '../assets/',
-            'title': 'สรุป BLS ศูนย์เอราวัณ 2569', 'artifact': 'build/bls_artifact_index.html',
+            'title': 'สรุปการบันทึกข้อมูลมูลนิธิ 2569', 'artifact': 'build/bls_artifact_index.html',
             'ids': ['fields', 'errors', 'levels', 'meta', 'geo', 'keying', 'examples']},
 }
 

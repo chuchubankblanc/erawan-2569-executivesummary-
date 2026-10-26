@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>สรุป BLS ศูนย์เอราวัณ 2569</title>
+<title>สรุปการบันทึกข้อมูลมูลนิธิ 2569</title>
 <meta name="description" content="รายงาน Executive Summary การนำส่งผู้ป่วยโดยระบบบริการการแพทย์ฉุกเฉิน ศูนย์เอราวัณ 1669 ปีงบประมาณ 2569 แยก 11 โซน">
 <link rel="icon" href="../assets/erawan-logo.png">
 <style>
@@ -528,6 +528,35 @@ button.it { cursor: pointer; }
 .bx-dup-row .na { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: .2rem .6rem; border-radius: 6px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-fg) 6%, var(--color-bg)) 0 6px, var(--color-bg) 6px 12px); }
 @media (max-width: 820px) { .bx-dup-row { grid-template-columns: minmax(0, 1fr) 5.5rem; } .bx-dup-row .tr, .bx-dup-row .na { grid-column: 1 / -1; grid-row: 2; } }
 
+/* โทนเขียวอ่อน แยกจากหน้า Executive Summary */
+.zx.bx { --sd-bg: #dcefe4; --sd-fg: #24503f; --sd-mut: #4f7a68; --sd-strong: #0e3b2c; --sd-hi: rgba(14,59,44,.07); --sd-on: rgba(14,59,44,.12); --sd-line: rgba(14,59,44,.18); --sd-gold: #a87412; --t1-bg: #e8f5ee; --t1-edge: #b9dcc8; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .zx.bx { --sd-bg: #24513f; --sd-fg: #e2efe8; --sd-mut: #a9cbbb; --sd-strong: #fff; --sd-hi: rgba(255,255,255,.08); --sd-on: rgba(255,255,255,.14); --sd-line: rgba(255,255,255,.2); --sd-gold: #e3b341; --t1-bg: #24513f; --t1-edge: #24513f; }
+}
+:root[data-theme="dark"] .zx.bx { --sd-bg: #24513f; --sd-fg: #e2efe8; --sd-mut: #a9cbbb; --sd-strong: #fff; --sd-hi: rgba(255,255,255,.08); --sd-on: rgba(255,255,255,.14); --sd-line: rgba(255,255,255,.2); --sd-gold: #e3b341; --t1-bg: #24513f; --t1-edge: #24513f; }
+.bx .zx-side { background: var(--sd-bg); color: var(--sd-fg); }
+.bx .zx-brand, .bx .zx-foot b { color: var(--sd-strong); }
+.bx .zx-brand small, .bx .zx-lab, .bx .zx-foot, .bx .zx-zonesel .zx-item b { color: var(--sd-mut); }
+.bx .zx-foot { border-top-color: var(--sd-line); }
+.bx .zx-item { color: var(--sd-fg); }
+.bx .zx-item:hover { background: var(--sd-hi); }
+.bx .zx-item[aria-pressed="true"] { background: var(--sd-on); border-left-color: var(--sd-gold); color: var(--sd-strong); }
+.bx .zx-item.off { color: var(--sd-mut); border-left-color: var(--sd-line); }
+.bx .zx-t1 { background: var(--t1-bg); color: var(--sd-fg); border: 1px solid var(--t1-edge); }
+.bx .zx-t1 h2 { color: var(--sd-strong); }
+.bx .zx-t1 .zx-role { background: var(--sd-on); }
+.bx .bx-lead { color: var(--sd-fg); }
+.bx .bx-lead b, .bx .bx-rank .v { color: var(--sd-strong); }
+.bx .bx-fine, .bx .bx-rank .nm small { color: var(--sd-mut); }
+.bx .bx-rank .nm { color: var(--sd-fg); }
+.bx .bx-rank li:hover { background: var(--sd-hi); }
+.bx .bx-rank li.on { background: var(--sd-on); }
+.bx .bx-rank .no { background: var(--sd-on); color: var(--sd-strong); }
+.bx .bx-rank li.top .no { background: var(--gold); color: #0e3b2c; }
+.bx .bx-rank .tr { background: var(--sd-hi); }
+.bx .bx-rank li.bench { border-top-color: var(--sd-line); }
+.bx .bx-rank li.bench .no { background: transparent; border-color: var(--sd-line); }
+
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -535,9 +564,9 @@ button.it { cursor: pointer; }
 </head>
 <body>
 <div id="dash-root">
-<div class="zx" id="zx">
+<div class="zx bx" id="zx">
   <aside class="zx-side" aria-label="เลือกมูลนิธิและโซน">
-    <div class="zx-brand">ประชุมหน่วย BLS<small>27 ตุลาคม 2569 · ศูนย์เอราวัณ</small></div>
+    <div class="zx-brand">สรุปการบันทึกข้อมูล<small>มูลนิธิในเครือข่ายระบบการแพทย์ฉุกเฉิน · ปีงบประมาณ 2569 · ศูนย์เอราวัณ</small></div>
     <div>
       <p class="zx-lab">มูลนิธิ / กู้ชีพ</p>
       <div class="zx-list" id="bx-units" data-source="fields"></div>
@@ -552,7 +581,7 @@ button.it { cursor: pointer; }
   <main class="zx-main">
     <header class="zx-report">
       <img class="zx-logo" src="../assets/erawan-logo.png" alt="ตราศูนย์บริการการแพทย์ฉุกเฉินกรุงเทพมหานคร (ศูนย์เอราวัณ)" width="104" height="111">
-      <h1>สรุปการออกปฏิบัติการระดับ Basic (BLS) ศูนย์เอราวัณ 1669<span>ปีงบประมาณ 2569 · การบันทึกข้อมูลและความถูกต้องของข้อมูล รายมูลนิธิ</span></h1>
+      <h1>สรุปการบันทึกข้อมูลของมูลนิธิในเครือข่ายระบบการแพทย์ฉุกเฉิน ปีงบประมาณ 2569<span>โดย ศูนย์เอราวัณ · เคสระดับ Basic (BLS) · ความครบถ้วนและความถูกต้องของข้อมูล รายมูลนิธิ</span></h1>
       <p id="bx-scope" data-source="fields">—</p>
     </header>
 
