@@ -7,3 +7,4 @@ build/
 __pycache__/
 # ตัวอย่างเคสรายเคส ใช้เฉพาะใน Claude artifact (ส่วนตัว) ไม่ขึ้น repo สาธารณะ
 docs/bls/data/examples.json
+.wrangler/

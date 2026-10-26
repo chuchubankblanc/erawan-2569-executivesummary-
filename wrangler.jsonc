@@ -1,0 +1,8 @@
+// Cloudflare Worker (erawan-2569-data): เสิร์ฟเฉพาะโฟลเดอร์ docs/ และเปิดได้แค่หน้า /bls/
+{
+  "name": "erawan-2569-data",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./docs"
+  }
+}

@@ -45,3 +45,9 @@ Cloudflare Zero Trust แผนฟรีรองรับได้ถึง 50 
 - ไฟล์ Excel ที่มีเลขปฏิบัติการ ยังไม่ขึ้นเว็บนี้ (อยู่นอก repo) ส่งให้แต่ละมูลนิธิแยก
 - `docs/_headers` และ `docs/robots.txt` กันไม่ให้ search engine เก็บหน้า
 - ส่วน "ตัวอย่างเคส" ของหน้า BLS ใช้ไฟล์ `docs/bls/data/examples.json` ซึ่งยังไม่ขึ้น repo; ถ้าต้องการแสดงบนเว็บนี้ หลัง repo เป็น private แล้วค่อยเอาบรรทัดนั้นออกจาก `.gitignore`
+
+## Worker `erawan-2569-data` (ที่ใช้จริง)
+- `wrangler.jsonc` ให้ Worker เสิร์ฟเฉพาะโฟลเดอร์ `docs/`
+- `docs/.assetsignore` ไม่เอาหน้า Executive Summary (`index.html`, `data/`) ขึ้น Cloudflare
+- `docs/_redirects` ลิงก์ที่ไม่มี `/bls` จะถูกพาไป `/bls/`
+- ลิงก์ที่แจก: `https://erawan-2569-data.chaithawat-emer-work.workers.dev/bls/`
