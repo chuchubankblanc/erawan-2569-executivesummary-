@@ -271,7 +271,9 @@
     const allD = sumFields((r) => isFd(r.unit), (r) => r.district);
     const t = $('bx-dist');
     const h = el('tr');
-    ['เขต', 'เคส BLS (มูลนิธิ)', 'มูลนิธิหลักในเขต', 'ครบ (ทุกมูลนิธิ)'].concat(unit === 'all' ? [] : [short(unit) + ' · เคส', short(unit) + ' · ครบ']).forEach((x) => h.appendChild(el('th', null, x)));
+    // "lead foundation" is an overview reading; a single foundation's view shows only its own numbers
+    const overview = unit === 'all';
+    (overview ? [['เขต'], ['เคส BLS (มูลนิธิ)'], ['มูลนิธิหลักในเขต', 'lead'], ['ครบ (ทุกมูลนิธิ)']] : [['เขต'], ['เคส BLS'], ['บันทึกครบ']]).forEach(([x, cls]) => h.appendChild(el('th', cls || null, x)));
     t.tHead.replaceChildren(h);
     const tb = t.tBodies[0];
     tb.replaceChildren();
@@ -279,27 +281,32 @@
       const tot = d3.sum([...m.values()]);
       const top = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
       return { d, tot, top, a: allD.get(d) };
-    }).filter((x) => x.tot > 0).sort((a, b) => b.tot - a.tot);
+    }).filter((x) => x.tot > 0 && (overview || casesD.get(x.d))).sort((a, b) => (overview ? b.tot - a.tot : (casesD.get(b.d) || 0) - (casesD.get(a.d) || 0)));
     rows.forEach((x) => {
       const tr = el('tr');
       tr.appendChild(el('td', null, x.d));
+      if (!overview) {
+        const n = casesD.get(x.d) || 0, u = byD.get(x.d);
+        tr.appendChild(el('td', null, fmt(n)));
+        const uv = u && u.req ? u.filled / u.req : null;
+        const c2 = el('td', 'c', uv == null ? '—' : pct(uv)); if (uv != null) c2.style.background = okColor(uv); tr.appendChild(c2);
+        tb.appendChild(tr);
+        return;
+      }
       tr.appendChild(el('td', null, fmt(x.tot)));
       const ld = el('td', 'lead', short(x.top[0]));
       ld.appendChild(el('small', null, share(x.top[1], x.tot) + ' ของเคสในเขต'));
       tr.appendChild(ld);
       const v = x.a && x.a.req ? x.a.filled / x.a.req : null;
       const c = el('td', 'c', v == null ? '—' : pct(v)); if (v != null) c.style.background = okColor(v); tr.appendChild(c);
-      if (unit !== 'all') {
-        const n = casesD.get(x.d) || 0, u = byD.get(x.d);
-        tr.appendChild(el('td', null, fmt(n)));
-        const uv = u && u.req ? u.filled / u.req : null;
-        const c2 = el('td', 'c', uv == null || !n ? '—' : pct(uv)); if (uv != null && n) c2.style.background = okColor(uv); tr.appendChild(c2);
-      }
       const others = [...lead.get(x.d).entries()].sort((a, b) => b[1] - a[1]).map(([u, n]) => short(u) + ' ' + fmt(n));
       hover(tr, 'เขต' + x.d, others);
       tb.appendChild(tr);
     });
-    $('bx-dist-note').textContent = 'เรียงตามจำนวนเคส · “มูลนิธิหลัก” คือหน่วยที่ออกเหตุในเขตนั้นมากที่สุด ใช้ดูว่าเขตที่ข้อมูลขาดเป็นพื้นที่ของมูลนิธิใด · วางเมาส์เพื่อดูทุกหน่วยในเขต';
+    $('bx-dist-h').textContent = overview ? 'รายเขต: มูลนิธิหลักในพื้นที่และความครบของข้อมูล' : 'รายเขต: ความครบของข้อมูล · ' + unit;
+    $('bx-dist-note').textContent = overview
+      ? 'เรียงตามจำนวนเคส · “มูลนิธิหลัก” คือหน่วยที่ออกเหตุในเขตนั้นมากที่สุด ใช้ดูว่าเขตที่ข้อมูลขาดเป็นพื้นที่ของมูลนิธิใด · วางเมาส์เพื่อดูทุกหน่วยในเขต'
+      : 'เฉพาะเขตที่ ' + unit + ' ออกเหตุ · เรียงตามจำนวนเคส';
   }
 
   /* ---- errors ---- */
@@ -576,32 +583,33 @@
     });
     const dt = $('bx-keyd');
     const hd = el('tr');
-    ['เขต', 'มูลนิธิหลักในเขต', glabel + ' (เคส)', 'คีย์ครบ', 'ไม่ครบ (0/ว่าง)', '% คีย์'].concat(keyGrp === 'รหัสอื่น' || keyGrp === 'all' ? [] : ['รหัสอื่น % คีย์']).forEach((t) => hd.appendChild(el('th', null, t)));
+    const overview = unit === 'all';
+    [['เขต']].concat(overview ? [['มูลนิธิหลักในเขต', 'lead']] : [], [[glabel + ' (เคส)'], ['คีย์ครบ'], ['ไม่ครบ (0/ว่าง)'], ['% คีย์'], ['รหัสอื่น % คีย์']]).forEach(([t, cls]) => hd.appendChild(el('th', cls || null, t)));
     dt.tHead.replaceChildren(hd);
     const db = dt.tBodies[0];
     db.replaceChildren();
     [...d25.entries()].filter(([, x]) => x.n > 0).sort((a, b) => (b[1].n - b[1].keyed) - (a[1].n - a[1].keyed)).forEach(([d, x]) => {
       const tr = el('tr');
       tr.appendChild(el('td', null, d));
-      const m = leadU.get(d);
-      const top = m ? [...m.entries()].sort((a, b) => b[1] - a[1])[0] : null;
-      const ld = el('td', 'lead', top ? short(top[0]) : '—');
-      if (top) ld.appendChild(el('small', null, share(top[1], d3.sum([...m.values()])) + ' ของเคสในเขต'));
-      tr.appendChild(ld);
+      const m = overview ? leadU.get(d) : null;
+      if (overview) {
+        const top = m ? [...m.entries()].sort((a, b) => b[1] - a[1])[0] : null;
+        const ld = el('td', 'lead', top ? short(top[0]) : '—');
+        if (top) ld.appendChild(el('small', null, share(top[1], d3.sum([...m.values()])) + ' ของเคสในเขต'));
+        tr.appendChild(ld);
+      }
       tr.appendChild(el('td', null, fmt(x.n)));
       tr.appendChild(el('td', null, fmt(x.keyed)));
       tr.appendChild(el('td', x.n - x.keyed ? 'bad' : null, fmt(x.n - x.keyed)));
       const v = x.keyed / x.n;
       const c = el('td', 'c', pct(v)); c.style.background = okColor(v); tr.appendChild(c);
-      if (!(keyGrp === 'รหัสอื่น' || keyGrp === 'all')) {
-        const o = dOther.get(d);
-        const ov = o && o.n ? o.keyed / o.n : null;
-        const c2 = el('td', 'c', ov == null ? '—' : pct(ov)); if (ov != null) c2.style.background = okColor(ov); tr.appendChild(c2);
-      }
+      const o = dOther.get(d);
+      const ov = o && o.n ? o.keyed / o.n : null;
+      const c2 = el('td', 'c', ov == null ? '—' : pct(ov)); if (ov != null) c2.style.background = okColor(ov); tr.appendChild(c2);
       if (m) hover(tr, 'เขต' + d + ' · ' + glabel, [...m.entries()].sort((a, b) => b[1] - a[1]).map(([u, n]) => short(u) + ' ' + fmt(n) + ' เคส'));
       db.appendChild(tr);
     });
-    $('bx-keyd-note').textContent = (unit === 'all' ? 'ทุกมูลนิธิ/กู้ชีพ' : short(unit)) + ' · เรียงตามจำนวนเคสที่ไม่คีย์มากไปน้อย (เขตที่ควรตามก่อนอยู่บนสุด) · วางเมาส์เพื่อดูทุกหน่วยในเขต';
+    $('bx-keyd-note').textContent = (overview ? 'ทุกมูลนิธิ/กู้ชีพ' : unit) + ' · เรียงตามจำนวนเคสที่ไม่คีย์มากไปน้อย (เขตที่ควรตามก่อนอยู่บนสุด)' + (overview ? ' · วางเมาส์เพื่อดูทุกหน่วยในเขต' : '');
   }
 
   function renderFlow() {
