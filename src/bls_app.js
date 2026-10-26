@@ -495,10 +495,10 @@
       for (let i = 0; i < ICONS; i++) icons.appendChild(i < on ? ambulance(KEYED) : ambulance('transparent', UNKEYED));
       const tt = el('span', 'tt');
       const b = el('b', null, pct(x.p)); b.style.color = x.p >= 0.9 ? KEYED : x.p >= 0.7 ? '#a86b00' : 'var(--bad)';
-      tt.append(b, el('small', null, 'ไม่คีย์ ' + fmt(x.n - x.keyed)));
+      tt.append(b, el('small', null, 'ไม่ครบ ' + fmt(x.n - x.keyed)));
       row.append(nm, icons, tt);
       row.addEventListener('click', () => setUnit(unit === x.u ? 'all' : x.u));
-      hover(row, x.u + ' · ' + glabel, ['คีย์ผลปฏิบัติงาน ' + fmt(x.keyed) + ' เคส (' + pct1(x.p) + ')', 'ไม่คีย์ (0/ว่าง) ' + fmt(x.n - x.keyed) + ' เคส']);
+      hover(row, x.u + ' · ' + glabel, ['คีย์ครบ ' + fmt(x.keyed) + ' เคส (' + pct1(x.p) + ')', 'ไม่ครบ ' + fmt(x.n - x.keyed) + ' เคส']);
       box.appendChild(row);
     });
   }
@@ -527,9 +527,9 @@
     const k = (l, v, sub, color) => { const d = el('div', 'k'); const vv = el('span', 'v', v); if (color) vv.style.color = color; d.append(el('span', 'l', l), vv, el('span', 's', sub)); lead.appendChild(d); };
     const who = unit === 'all' ? 'มูลนิธิ/กู้ชีพ' : short(unit);
     k(glabel + ' · ' + who, fmt(tot.n), share(tot.n, all) + ' ของเคส BLS');
-    k('คีย์ผลปฏิบัติงานแล้ว', share(tot.keyed, tot.n), fmt(tot.keyed) + ' เคส', KEYED);
-    k('ไม่คีย์ (0 หรือว่าง)', fmt(tot.n - tot.keyed), share(tot.n - tot.keyed, tot.n) + ' ของ' + glabel, 'var(--bad)');
-    k('เทียบ: รหัสอื่นคีย์แล้ว', share(other.keyed, other.n), 'จาก ' + fmt(other.n) + ' เคส · ไม่คีย์ ' + fmt(other.n - other.keyed));
+    k('คีย์ครบ (ผล + เวลา 5 จุด)', share(tot.keyed, tot.n), fmt(tot.keyed) + ' เคส', KEYED);
+    k('ไม่ครบ', fmt(tot.n - tot.keyed), share(tot.n - tot.keyed, tot.n) + ' ของ' + glabel, 'var(--bad)');
+    k('เทียบ: รหัสอื่นคีย์ครบ', share(other.keyed, other.n), 'จาก ' + fmt(other.n) + ' เคส · ไม่ครบ ' + fmt(other.n - other.keyed));
 
     const rows = [...byU.entries()].filter(([, x]) => x.n > 0).map(([u, x]) => ({ u, ...x, p: x.keyed / x.n }));
     const fd = rows.filter((x) => isFd(x.u)).sort((a, b) => b.p - a.p);
@@ -540,9 +540,9 @@
     drawPicto($('bx-key-picto2'), order.map((x) => { const o = byO.get(x.u) || { n: 0, keyed: 0 }; return { u: x.u, n: o.n, keyed: o.keyed, p: o.n ? o.keyed / o.n : 0 }; }), 'รหัสอื่น');
     const leg = $('bx-key-leg');
     leg.replaceChildren();
-    [[KEYED, 'คีย์ผลการปฏิบัติงานแล้ว'], [UNKEYED, 'ไม่คีย์ (0 หรือว่าง)']].forEach(([c, l]) => { const s1 = el('span'); const i = el('i', 'zx-sw'); i.style.background = c; s1.append(i, el('span', null, l)); leg.appendChild(s1); });
+    [[KEYED, 'คีย์ครบ'], [UNKEYED, 'ไม่ครบ']].forEach(([c, l]) => { const s1 = el('span'); const i = el('i', 'zx-sw'); i.style.background = c; s1.append(i, el('span', null, l)); leg.appendChild(s1); });
     leg.appendChild(el('span', null, '1 รูปรถ = 10% ของเคสในกลุ่มนั้นของแต่ละหน่วย'));
-    $('bx-key-note').textContent = 'ซ้าย ' + glabel + ' · ขวา รหัสอื่นที่ไม่ใช่ 25 · ' + (zone === 'all' ? 'ทั้ง กทม.' : zone === 0 ? 'ไม่ระบุพื้นที่' : 'Zone ' + zone) + ' · เรียงจากคีย์ครบมากไปน้อย · กดแถวเพื่อเลือกมูลนิธิ · ถ้าผลการปฏิบัติงานเป็น 0 หรือว่าง ถือว่าไม่มีการคีย์ข้อมูลอื่นต่อ';
+    $('bx-key-note').textContent = 'ซ้าย ' + glabel + ' · ขวา รหัสอื่นที่ไม่ใช่ 25 · ' + (zone === 'all' ? 'ทั้ง กทม.' : zone === 0 ? 'ไม่ระบุพื้นที่' : 'Zone ' + zone) + ' · เรียงจากคีย์ครบมากไปน้อย · กดแถวเพื่อเลือกมูลนิธิ · คีย์ครบ = มีผลการปฏิบัติงาน และเวลารับแจ้ง สั่งการ ออกจากฐาน ถึงที่เกิดเหตุ กลับถึงฐาน ครบทุกช่อง (ไม่นับเลขไมล์)';
 
     // matrix: unit x code group
     const cols = [['25 แดง', '#c8323c'], ['25 เหลือง', '#d9a21b'], ['25 เขียว', '#2f8a4a'], ['r25', '#5b6a63'], ['รหัสอื่น', '#6a7c8f']];
@@ -584,7 +584,7 @@
     const dt = $('bx-keyd');
     const hd = el('tr');
     const overview = unit === 'all';
-    [['เขต']].concat(overview ? [['มูลนิธิหลักในเขต', 'lead']] : [], [[glabel + ' (เคส)'], ['คีย์ครบ'], ['ไม่ครบ (0/ว่าง)'], ['% คีย์'], ['รหัสอื่น % คีย์']]).forEach(([t, cls]) => hd.appendChild(el('th', cls || null, t)));
+    [['เขต']].concat(overview ? [['มูลนิธิหลักในเขต', 'lead']] : [], [[glabel + ' (เคส)'], ['คีย์ครบ'], ['ไม่ครบ'], ['% คีย์'], ['รหัสอื่น % คีย์']]).forEach(([t, cls]) => hd.appendChild(el('th', cls || null, t)));
     dt.tHead.replaceChildren(hd);
     const db = dt.tBodies[0];
     db.replaceChildren();
@@ -609,7 +609,7 @@
       if (m) hover(tr, 'เขต' + d + ' · ' + glabel, [...m.entries()].sort((a, b) => b[1] - a[1]).map(([u, n]) => short(u) + ' ' + fmt(n) + ' เคส'));
       db.appendChild(tr);
     });
-    $('bx-keyd-note').textContent = (overview ? 'ทุกมูลนิธิ/กู้ชีพ' : unit) + ' · เรียงตามจำนวนเคสที่ไม่คีย์มากไปน้อย (เขตที่ควรตามก่อนอยู่บนสุด)' + (overview ? ' · วางเมาส์เพื่อดูทุกหน่วยในเขต' : '');
+    $('bx-keyd-note').textContent = (overview ? 'ทุกมูลนิธิ/กู้ชีพ' : unit) + ' · เรียงตามจำนวนเคสที่ไม่ครบมากไปน้อย (เขตที่ควรตามก่อนอยู่บนสุด)' + (overview ? ' · วางเมาส์เพื่อดูทุกหน่วยในเขต' : '');
   }
 
   function renderFlow() {

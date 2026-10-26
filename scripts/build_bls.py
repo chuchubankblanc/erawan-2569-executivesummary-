@@ -58,6 +58,9 @@ ERRORS = [
 NO_TX = ('เสียชีวิต ณ จุดเกิดเหตุ', 'ไม่มีการรักษา')
 
 
+# "คีย์ครบ" = ผลการปฏิบัติงาน และเวลาทุกจุด (รับแจ้ง สั่งการ ออกจากฐาน ถึงที่เกิดเหตุ กลับถึงฐาน) ไม่นับเลขไมล์
+KEY_FIELDS = [('outcome', 'ผลการปฏิบัติงาน'), ('เวลารับแจ้ง', 'เวลารับแจ้ง'), ('เวลาสั่งการ', 'เวลาสั่งการ'),
+              ('เวลาออกจากฐาน', 'เวลาออกจากฐาน'), ('เวลาถึงที่เกิดเหตุ', 'เวลาถึงที่เกิดเหตุ'), ('เวลากลับถึงฐาน', 'เวลากลับถึงฐาน')]
 CODE_GROUPS = ['25 แดง', '25 เหลือง', '25 เขียว', '25 ขาว/ไม่ระบุสี', 'รหัสอื่น']
 
 
@@ -129,14 +132,16 @@ def main():
         u = r['u']
         found = clean(r['outcome']) == 'พบเหตุ'
         grp = code_group(r)
+        kmiss = [lb for col, lb in KEY_FIELDS if blank(r[col])]
         keying[(u, z, d, grp, 'n')] += 1
-        keying[(u, z, d, grp, 'keyed')] += not blank(r['outcome'])
+        keying[(u, z, d, grp, 'keyed')] += not kmiss
         if a.keying_dir:
-            key_rows.append({'หน่วย': u, 'is25': grp != 'รหัสอื่น', 'keyed': not blank(r['outcome']),
+            key_rows.append({'หน่วย': u, 'is25': grp != 'รหัสอื่น', 'keyed': not kmiss,
                              'เลขปฏิบัติการ': r['id'], 'วัน-เวลารับแจ้ง': r['dtp'], 'รถ': clean(r['รถที่ออกปฏิบัติการ']),
                              'โซน': z, 'เขต': d, 'แขวง': clean(r['tambon']),
                              'รหัสอาการ': clean(r['code']) + clean(r['color']) + clean(r['grade']),
-                             'ผลการปฏิบัติงาน': clean(r['outcome']) if not blank(r['outcome']) else '(0 หรือว่าง)'})
+                             'ผลการปฏิบัติงาน': clean(r['outcome']) if not blank(r['outcome']) else '(0 หรือว่าง)',
+                             'ช่องที่ขาด': ', '.join(kmiss)})
         tx = found and clean(r['care']) not in NO_TX
         miss, req = [], 0
         for key, col, label, _, scope in FIELDS:
@@ -352,7 +357,7 @@ def write_per_unit(folder, rows_out, level_rows, fields, errors, good_rows):
 
 
 def write_keying(folder, key_rows):
-    """หนึ่งไฟล์ต่อหนึ่งมูลนิธิ 4 ชีต: รหัส 25 คีย์ครบ / ไม่ครบ · รหัสอื่น คีย์ครบ / ไม่ครบ (คีย์ = มีผลการปฏิบัติงาน)"""
+    """หนึ่งไฟล์ต่อหนึ่งมูลนิธิ 4 ชีต: รหัส 25 คีย์ครบ / ไม่ครบ · รหัสอื่น คีย์ครบ / ไม่ครบ (คีย์ครบตาม KEY_FIELDS)"""
     from openpyxl.utils import get_column_letter
     folder.mkdir(parents=True, exist_ok=True)
     df = pd.DataFrame(key_rows)
@@ -364,14 +369,14 @@ def write_keying(folder, key_rows):
         counts = []
         with pd.ExcelWriter(path, engine='openpyxl') as xw:
             for name, is25, keyed in sheets:
-                part = du[(du['is25'] == is25) & (du['keyed'] == keyed)].sort_values(sort).drop(columns=['หน่วย', 'is25', 'keyed'])
+                part = du[(du['is25'] == is25) & (du['keyed'] == keyed)].sort_values(sort).drop(columns=['หน่วย', 'is25', 'keyed'] + (['ช่องที่ขาด'] if keyed else []))
                 part.to_excel(xw, sheet_name=name, index=False)
                 ws = xw.sheets[name]
                 ws.freeze_panes = 'A2'
                 ws.auto_filter.ref = ws.dimensions
                 ws.sheet_properties.tabColor = '2F8A6A' if keyed else 'D9434B'
                 for i, col in enumerate(part.columns, 1):
-                    ws.column_dimensions[get_column_letter(i)].width = 20 if col != 'เขต' else 16
+                    ws.column_dimensions[get_column_letter(i)].width = 70 if col == 'ช่องที่ขาด' else 20
                 if not keyed:
                     for row in ws.iter_rows(min_row=2):
                         for c in row:
