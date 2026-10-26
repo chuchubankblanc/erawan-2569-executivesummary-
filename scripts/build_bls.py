@@ -104,6 +104,7 @@ def main():
     ap.add_argument('--zones', default=str(ROOT / 'config' / 'zones.csv'))
     ap.add_argument('--cases-xlsx')
     ap.add_argument('--keying-dir', help='เขียนไฟล์ Excel รายมูลนิธิ 4 ชีต: รหัส 25 / รหัสอื่น × คีย์ครบ / ไม่ครบ (มีเลขปฏิบัติการ ห้าม commit)')
+    ap.add_argument('--dup-dir', help='เขียนไฟล์ Excel รายมูลนิธิ: เคสที่เวลาออกจากฐาน = ถึงเหตุ = กลับฐาน (มีเลขปฏิบัติการ ห้าม commit)')
     ap.add_argument('--per-unit-dir', help='เขียนไฟล์ Excel แยกรายมูลนิธิ (มีเลขปฏิบัติการ ห้าม commit)')
     a = ap.parse_args()
     out = Path(a.out)
@@ -125,7 +126,7 @@ def main():
 
     fields, errors, levels = Counter(), Counter(), Counter()
     keying = Counter()   # (หน่วย, โซน, เขต, กลุ่มรหัส, n|keyed)
-    rows_out, good_rows, key_rows = [], [], []
+    rows_out, good_rows, key_rows, dup_rows = [], [], [], []
     cand = {}   # หน่วย -> เคสทั้งหมด สำหรับเลือกตัวอย่างดีสุด/แย่สุด
     for r in bls.to_dict('records'):
         z = int(r['zone'])
@@ -179,6 +180,11 @@ def main():
         # กดทีเดียวทั้ง 3 ช่อง: เทียบระดับนาที ตรวจเฉพาะเคสที่มีเวลาครบ 3 ช่อง
         mm = [None if t is None else round(t * 1440) for t in (tp, ts, tb)]
         chk('t_same3', None not in mm, None not in mm and mm[0] == mm[1] == mm[2])
+        if a.dup_dir and None not in mm:
+            dup_rows.append({'หน่วย': u, 'dup': mm[0] == mm[1] == mm[2], 'เลขปฏิบัติการ': r['id'], 'วัน-เวลารับแจ้ง': r['dtp'],
+                             'รถ': clean(r['รถที่ออกปฏิบัติการ']), 'โซน': z, 'เขต': d, 'แขวง': clean(r['tambon']),
+                             'รหัสอาการ': clean(r['code']) + clean(r['color']) + clean(r['grade']), 'ผลการปฏิบัติงาน': clean(r['outcome']),
+                             'เวลาสั่งการ': hhmm(td), 'เวลาออกจากฐาน': hhmm(tp), 'เวลาถึงที่เกิดเหตุ': hhmm(ts), 'เวลากลับถึงฐาน': hhmm(tb)})
         chk('t_backward', sum(t is not None for t in (td, tp, ts, tb)) >= 2,
             backward(td, tp) or backward(tp, ts) or backward(ts, tb) or (tp is None and backward(td, ts)))
         e2 = len(errs)
@@ -273,6 +279,8 @@ def main():
             ex.to_excel(xw, sheet_name='ตัวอย่างดีสุด-แย่สุด', index=False)
             highlight_errors(xw.sheets['เคสที่ต้องแก้'], list(pd.DataFrame(rows_out).columns))
         print('wrote', a.cases_xlsx, len(rows_out), 'rows')
+    if a.dup_dir:
+        write_dup(Path(a.dup_dir), dup_rows)
     if a.keying_dir:
         write_keying(Path(a.keying_dir), key_rows)
     if a.per_unit_dir:
@@ -358,6 +366,49 @@ def write_per_unit(folder, rows_out, level_rows, fields, errors, good_rows):
                         for c in row:
                             c.fill = YELLOW
         print('wrote', path.name, len(gu), 'complete,', len(cu), 'to fix,', len(lu), 'level rows')
+
+
+def hhmm(t):
+    return '' if t is None else f'{round(t * 1440) // 60 % 24:02d}:{round(t * 1440) % 60:02d}'
+
+
+def write_dup(folder, dup_rows):
+    """หนึ่งไฟล์ต่อหนึ่งมูลนิธิ: สรุป · สรุปตามรถ · รายการเคสที่เวลาซ้ำ 3 ช่อง (ตรวจเฉพาะเคสที่มีเวลาครบ 3 ช่อง)"""
+    from openpyxl.utils import get_column_letter
+    folder.mkdir(parents=True, exist_ok=True)
+    df = pd.DataFrame(dup_rows)
+    sort = ['โซน', 'เขต', 'แขวง', 'วัน-เวลารับแจ้ง']
+    for u, du in df.groupby('หน่วย'):
+        dd = du[du['dup']]
+        if not len(dd):
+            continue
+        # dict keys, not keyword names: Python NFKC-normalises identifiers and would alter Thai "ซ้ำ"
+        veh = du.groupby('รถ').agg(**{'เคสที่มีเวลาครบ': ('dup', 'size'), 'เวลาซ้ำ': ('dup', 'sum')}).reset_index()
+        veh['% เวลาซ้ำ'] = (veh['เวลาซ้ำ'] / veh['เคสที่มีเวลาครบ'] * 100).round(1)
+        veh = veh[veh['เวลาซ้ำ'] > 0].sort_values(['เวลาซ้ำ', '% เวลาซ้ำ'], ascending=False)
+        summ = pd.DataFrame([['หน่วย', u], ['เคส BLS ที่มีเวลาออกจากฐาน ถึงเหตุ กลับฐาน ครบ', len(du)],
+                             ['เวลาซ้ำ (ออกจากฐาน = ถึงเหตุ = กลับฐาน)', len(dd)], ['สัดส่วน', f'{len(dd) / len(du):.1%}'], ['', ''],
+                             ['เวลาซ้ำแปลว่ากดเวลาทั้ง 3 ช่องพร้อมกัน (มักเป็นตอนจบงาน) ไม่ใช่เวลาจริงของแต่ละขั้น', ''],
+                             ['ชีต “สรุปตามรถ” ช่วยหาว่ารถคันใดเกิดบ่อย', '']])
+        path = folder / f"BLS_2569_เวลาซ้ำ_{u.replace('/', '-').replace(' ', '_')}.xlsx"
+        with pd.ExcelWriter(path, engine='openpyxl') as xw:
+            summ.to_excel(xw, sheet_name='สรุป', index=False, header=False)
+            xw.sheets['สรุป'].column_dimensions['A'].width = 70
+            xw.sheets['สรุป'].column_dimensions['B'].width = 40
+            veh.to_excel(xw, sheet_name='สรุปตามรถ', index=False)
+            cases = dd.sort_values(sort).drop(columns=['หน่วย', 'dup'])
+            cases.to_excel(xw, sheet_name='เคสเวลาซ้ำ', index=False)
+            for name, cols in (('สรุปตามรถ', list(veh.columns)), ('เคสเวลาซ้ำ', list(cases.columns))):
+                ws = xw.sheets[name]
+                ws.freeze_panes = 'A2'
+                ws.auto_filter.ref = ws.dimensions
+                for i, col in enumerate(cols, 1):
+                    ws.column_dimensions[get_column_letter(i)].width = 20
+            ws = xw.sheets['เคสเวลาซ้ำ']
+            for row in ws.iter_rows(min_row=1, min_col=cols.index('เวลาออกจากฐาน') + 1, max_col=cols.index('เวลากลับถึงฐาน') + 1):
+                for c in row:
+                    c.fill = YELLOW
+        print('wrote', path.name, len(dd), 'of', len(du), 'vehicles', len(veh))
 
 
 def write_keying(folder, key_rows):
