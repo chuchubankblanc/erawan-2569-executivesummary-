@@ -52,6 +52,7 @@ ERRORS = [
     ('t_zero', 'สั่งการ→ถึงเหตุ 0 นาที', 'เวลา'),
     ('t_120', 'สั่งการ→ถึงเหตุ > 120 นาที', 'เวลา'),
     ('t_same', 'เวลาออกจากฐาน = เวลาถึงเหตุ', 'เวลา'),
+    ('t_same3', 'เวลาซ้ำ: ออกจากฐาน = ถึงเหตุ = กลับฐาน', 'เวลา'),
     ('t_backward', 'เวลาย้อนลำดับ', 'เวลา'),
     ('age110', 'อายุ > 110 ปี', 'ข้อมูลผู้ป่วย'),
 ]
@@ -175,6 +176,9 @@ def main():
         chk('t_zero', rt is not None, rt == 0)
         chk('t_120', rt is not None, rt is not None and rt > 120)
         chk('t_same', tp is not None and ts is not None, tp == ts)
+        # กดทีเดียวทั้ง 3 ช่อง: เทียบระดับนาที ตรวจเฉพาะเคสที่มีเวลาครบ 3 ช่อง
+        mm = [None if t is None else round(t * 1440) for t in (tp, ts, tb)]
+        chk('t_same3', None not in mm, None not in mm and mm[0] == mm[1] == mm[2])
         chk('t_backward', sum(t is not None for t in (td, tp, ts, tb)) >= 2,
             backward(td, tp) or backward(tp, ts) or backward(ts, tb) or (tp is None and backward(td, ts)))
         e2 = len(errs)

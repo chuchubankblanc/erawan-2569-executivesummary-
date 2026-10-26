@@ -118,8 +118,20 @@
     return [...byU.entries()].map(([u, x]) => ({ u, score: x.req ? x.filled / x.req : 0, cases: cases.get(u) || 0, req: x.req, filled: x.filled }));
   }
 
+  /* headline measure: case keyed complete = outcome + received, dispatched, left base, at scene, back at base */
+  function keyRank() {
+    const m = new Map();
+    KY.forEach((r) => {
+      if (!inZone(r)) return;
+      const x = m.get(r.unit) || { n: 0, keyed: 0 };
+      x.n += +r.n; x.keyed += +r.keyed;
+      m.set(r.unit, x);
+    });
+    return [...m.entries()].map(([u, x]) => ({ u, cases: x.n, keyed: x.keyed, score: x.n ? x.keyed / x.n : 0 }));
+  }
+
   function renderPraise() {
-    const all = ranking();
+    const all = keyRank();
     const fd = all.filter((x) => isFd(x.u) && x.cases >= MIN_CASES).sort((a, b) => b.score - a.score);
     const bench = all.find((x) => x.u === EBENCH);
     const good = fd.filter((x) => x.score >= 0.9);
@@ -128,44 +140,43 @@
     if (good.length) {
       lead.append(document.createTextNode('ขอชื่นชม '));
       good.forEach((x, i) => { if (i) lead.append(document.createTextNode(i === good.length - 1 ? ' และ ' : ' · ')); lead.append(el('b', null, x.u)); });
-      lead.append(document.createTextNode(' ที่บันทึกข้อมูลครบเกิน 90% ของช่องที่ต้องบันทึก'));
+      lead.append(document.createTextNode(' ที่คีย์เคสครบเกิน 90% ของเคสที่ออก'));
     } else {
-      lead.append(document.createTextNode('ยังไม่มีมูลนิธิที่บันทึกข้อมูลครบเกิน 90% ในพื้นที่นี้'));
+      lead.append(document.createTextNode('ยังไม่มีมูลนิธิที่คีย์เคสครบเกิน 90% ในพื้นที่นี้'));
     }
     const ol = $('bx-rank');
     ol.replaceChildren();
     const row = (x, i, cls) => {
       const li = el('li', cls + (unit === x.u ? ' on' : ''));
       const nm = el('span', 'nm', x.u === EBENCH ? 'ศูนย์เอราวัณ (เกณฑ์เทียบ)' : x.u);
-      nm.appendChild(el('small', null, fmt(x.cases) + ' เคส BLS'));
+      nm.appendChild(el('small', null, fmt(x.cases) + ' เคส BLS · ไม่ครบ ' + fmt(x.cases - x.keyed)));
       const tr = el('span', 'tr'); const sp = el('span'); sp.style.width = (x.score * 100) + '%'; sp.style.background = okColor(x.score); tr.appendChild(sp);
       li.append(el('span', 'no', i), nm, tr, el('span', 'v', pct(x.score)));
       li.addEventListener('click', () => setUnit(unit === x.u ? 'all' : x.u));
-      hover(li, x.u, ['บันทึก ' + fmt(x.filled) + ' จาก ' + fmt(x.req) + ' ช่องที่ต้องบันทึก', 'คะแนนความครบ ' + pct1(x.score)]);
+      hover(li, x.u, ['คีย์ครบ ' + fmt(x.keyed) + ' จาก ' + fmt(x.cases) + ' เคส (' + pct1(x.score) + ')', 'ไม่ครบ ' + fmt(x.cases - x.keyed) + ' เคส']);
       ol.appendChild(li);
     };
     fd.forEach((x, i) => row(x, String(i + 1), x.score >= 0.9 ? 'top' : ''));
     if (bench && bench.cases) row(bench, '—', 'bench');
     const small = all.filter((x) => isFd(x.u) && x.cases > 0 && x.cases < MIN_CASES);
-    $('bx-rank-note').textContent = 'คะแนนความครบ = ช่องที่บันทึก ÷ ช่องที่ต้องบันทึก (นิยามท้ายหน้า)' + (small.length ? ' · ไม่จัดอันดับหน่วยที่มีน้อยกว่า ' + MIN_CASES + ' เคสในพื้นที่นี้: ' + small.map((x) => short(x.u)).join(', ') : '');
+    $('bx-rank-note').textContent = 'คีย์ครบ = มีผลการปฏิบัติงาน และเวลารับแจ้ง สั่งการ ออกจากฐาน ถึงที่เกิดเหตุ กลับถึงฐาน ครบทุกช่อง (ไม่นับเลขไมล์)' + (small.length ? ' · ไม่จัดอันดับหน่วยที่มีน้อยกว่า ' + MIN_CASES + ' เคสในพื้นที่นี้: ' + small.map((x) => short(x.u)).join(', ') : '');
   }
 
   function renderKpis() {
     const pick = (r) => (unit === 'all' ? isFd(r.unit) : r.unit === unit);
     const cases = d3.sum([...casesOf(pick, () => 1).values()]);
-    const f = sumFields(pick, () => 1).get(1) || { req: 0, filled: 0 };
-    const t = sumFields((r) => pick(r) && /^t_/.test(r.field), () => 1).get(1) || { req: 0, filled: 0 };
-    let lvN = 0, lvB = 0, kmU = 0, kmB = 0;
+    const kr = keyRank().filter((x) => pick({ unit: x.u })).reduce((a, x) => ({ n: a.n + x.cases, keyed: a.keyed + x.keyed }), { n: 0, keyed: 0 });
+    let lvN = 0, lvB = 0, kmU = 0, kmB = 0, dN = 0, dB = 0;
     E.forEach((r) => {
       if (!inZone(r) || !pick(r)) return;
-      if (r.err === 'level') { lvN += +r.n; lvB += +r.base; } else if (r.err === 'km_usable') { kmU += +r.n; kmB += +r.base; }
+      if (r.err === 'level') { lvN += +r.n; lvB += +r.base; } else if (r.err === 'km_usable') { kmU += +r.n; kmB += +r.base; } else if (r.err === 't_same3') { dN += +r.n; dB += +r.base; }
     });
     const box = $('bx-kpis');
     box.replaceChildren();
     const k = (cls, l, v, s) => { const d = el('div', 'bx-kpi ' + cls); d.append(el('span', 'l', l), el('span', 'v', v), el('span', 's', s)); box.appendChild(d); };
     k('', 'เคส BLS' + (unit === 'all' ? ' ของมูลนิธิ/กู้ชีพ' : ''), fmt(cases), 'ปีงบประมาณ 2569');
-    k(f.req && f.filled / f.req >= 0.9 ? 'good' : 'warn', 'บันทึกครบ (ทุกช่องที่ต้องบันทึก)', f.req ? pct1(f.filled / f.req) : '—', fmt(f.req - f.filled) + ' ช่องยังว่าง');
-    k(t.req && t.filled / t.req >= 0.9 ? 'good' : 'warn', 'บันทึกเวลาหลังสั่งการ (ออกฐาน · ถึงเหตุ · กลับฐาน)', t.req ? pct1(t.filled / t.req) : '—', fmt(t.req - t.filled) + ' ช่องยังว่าง');
+    k(kr.n && kr.keyed / kr.n >= 0.9 ? 'good' : 'warn', 'คีย์เคสครบ (ผล + เวลา 5 จุด)', kr.n ? pct1(kr.keyed / kr.n) : '—', fmt(kr.n - kr.keyed) + ' เคสไม่ครบ');
+    k(dB && dN / dB <= 0.02 ? 'good' : 'warn', 'เวลาซ้ำ: ออกฐาน = ถึงเหตุ = กลับฐาน', dB ? pct1(dN / dB) : '—', fmt(dN) + ' เคส จาก ' + fmt(dB) + ' เคสที่มีเวลาครบ');
     k(lvN ? 'warn' : 'good', 'ลงระดับหน่วยไม่ใช่ BLS / เว้นว่าง', fmt(lvN), share(lvN, lvB) + ' ของเคสมูลนิธิทุกระดับ');
     k(kmB && kmU / kmB >= 0.9 ? 'good' : 'warn', 'เลขไมล์ใช้ได้ (ครบ 3 ช่องและไม่ผิดเกณฑ์)', kmB ? pct1(kmU / kmB) : '—', fmt(kmB - kmU) + ' เคสใช้ไม่ได้ (ว่างหรือผิดเกณฑ์)');
   }
@@ -612,6 +623,49 @@
     $('bx-keyd-note').textContent = (overview ? 'ทุกมูลนิธิ/กู้ชีพ' : unit) + ' · เรียงตามจำนวนเคสที่ไม่ครบมากไปน้อย (เขตที่ควรตามก่อนอยู่บนสุด)' + (overview ? ' · วางเมาส์เพื่อดูทุกหน่วยในเขต' : '');
   }
 
+  /* same minute for leaving base, arriving at scene and returning: pressed together at the end, not real timestamps */
+  function renderDup() {
+    const m = new Map();
+    E.forEach((r) => {
+      if (!inZone(r) || r.err !== 't_same3') return;
+      const x = m.get(r.unit) || { n: 0, base: 0 };
+      x.n += +r.n; x.base += +r.base;
+      m.set(r.unit, x);
+    });
+    const cases = new Map(keyRank().map((x) => [x.u, x.cases]));
+    const rows = [...m.entries()].map(([u, x]) => ({ u, ...x, cases: cases.get(u) || 0, p: x.base ? x.n / x.base : 0, cover: cases.get(u) ? x.base / cases.get(u) : 0 }))
+      .filter((x) => x.cases >= 20);
+    const ok = rows.filter((x) => isFd(x.u) && x.cover >= MIN_COVER).sort((a, b) => b.p - a.p);
+    const low = rows.filter((x) => isFd(x.u) && x.cover < MIN_COVER);
+    const bench = rows.filter((x) => !isFd(x.u));
+    const max = Math.max(0.05, d3.max(rows, (x) => x.p) || 0);
+    const box = $('bx-dup');
+    box.replaceChildren();
+    const line = (x, cls) => {
+      const r = el('div', 'bx-dup-row' + (cls ? ' ' + cls : '') + (unit === x.u ? ' on' : ''));
+      const nm = el('span', 'nm', x.u === EBENCH ? 'ศูนย์เอราวัณ (เกณฑ์เทียบ)' : x.u);
+      nm.appendChild(el('small', null, 'ตรวจได้ ' + fmt(x.base) + ' เคส (มีเวลาครบ 3 ช่อง)'));
+      r.appendChild(nm);
+      if (cls === 'nocheck') {
+        r.appendChild(el('span', 'na', 'ประเมินไม่ได้ · มีเวลาครบเพียง ' + pct(x.cover) + ' ของเคส'));
+        r.appendChild(el('span', 'v', '—'));
+      } else {
+        const tr = el('div', 'tr'); const sp = el('span'); sp.style.width = (x.p / max * 100) + '%'; sp.style.background = x.p >= 0.1 ? 'var(--bad)' : x.p >= 0.02 ? '#e3a13b' : '#9fc9b5'; tr.appendChild(sp);
+        r.appendChild(tr);
+        const v = el('span', 'v'); v.append(el('b', null, pct1(x.p)), el('small', null, fmt(x.n) + ' เคส'));
+        r.appendChild(v);
+      }
+      r.addEventListener('click', () => setUnit(unit === x.u ? 'all' : x.u));
+      hover(r, x.u, ['เวลาออกฐาน = ถึงเหตุ = กลับฐาน ' + fmt(x.n) + ' เคส', 'จาก ' + fmt(x.base) + ' เคสที่มีเวลาครบ 3 ช่อง (' + pct(x.cover) + ' ของเคสทั้งหมด)']);
+      box.appendChild(r);
+    };
+    ok.forEach((x) => line(x));
+    low.forEach((x) => line(x, 'nocheck'));
+    bench.forEach((x) => line(x, x.cover < MIN_COVER ? 'nocheck bench' : 'bench'));
+    const tot = ok.concat(low).reduce((a, x) => ({ n: a.n + x.n, base: a.base + x.base }), { n: 0, base: 0 });
+    $('bx-dup-note').textContent = 'เรียงจากซ้ำมากไปน้อย (ยิ่งมากยิ่งไม่ดี) · % คิดจากเคสที่มีเวลาครบทั้ง 3 ช่อง · ทุกมูลนิธิรวม ' + fmt(tot.n) + ' เคส (' + share(tot.n, tot.base) + ') · หน่วยที่มีเวลาครบไม่ถึงครึ่งของเคสแสดง “ประเมินไม่ได้” · ' + (zone === 'all' ? 'ทั้ง กทม.' : zone === 0 ? 'ไม่ระบุพื้นที่' : 'Zone ' + zone);
+  }
+
   function renderFlow() {
     const tb = $('bx-flow').tBodies[0];
     tb.replaceChildren();
@@ -640,6 +694,7 @@
     renderPraise();
     renderKpis();
     renderKeying();
+    renderDup();
     renderHeat();
     renderExamples();
     renderArea();
