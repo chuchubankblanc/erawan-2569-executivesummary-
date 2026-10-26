@@ -89,3 +89,41 @@
 .bx-err td.use { font-size: .9375rem; }
 .bx-err td.nocheck { background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--color-fg) 6%, var(--color-bg)) 0 6px, var(--color-bg) 6px 12px); font-size: .6875rem; font-weight: 600; color: var(--color-fg-muted); }
 .bx-err td.nocheck small { display: block; font-weight: 400; }
+
+/* code 25 keying */
+.bx-keylead { display: flex; flex-wrap: wrap; gap: .6rem; }
+.bx-keylead .k { flex: 1 1 11rem; display: flex; flex-direction: column; gap: .05rem; padding: .6rem .8rem; border-radius: 12px; background: color-mix(in srgb, var(--color-fg) 4%, var(--color-bg)); }
+.bx-keylead .k .l { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bx-keylead .k .v { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.bx-keylead .k .s { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.bx-picto { display: flex; flex-direction: column; gap: .45rem; }
+.bx-prow { display: grid; grid-template-columns: minmax(7rem, 13rem) minmax(0, 1fr) 9.5rem; gap: .8rem; align-items: center; padding: .25rem .4rem; border-radius: 10px; cursor: pointer; }
+.bx-prow:hover { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+.bx-prow.on { background: var(--tint-gold); }
+.bx-prow.bench { border-top: 1px dashed var(--edge); border-radius: 0 0 10px 10px; }
+.bx-prow .nm { font-size: var(--cds-font-size-caption); line-height: 1.3; }
+.bx-prow .nm small { display: block; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.bx-icons { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; max-width: 42rem; }
+.bx-icons svg { display: block; width: 100%; height: auto; }
+.bx-prow .tt { text-align: right; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-caption); line-height: 1.3; }
+.bx-prow .tt b { display: block; font-size: 1.15rem; }
+.bx-keym table { min-width: 26rem; }
+.bx-keym td.c { text-align: center; font-weight: 700; color: #15201b; font-variant-numeric: tabular-nums; }
+.bx-keym td.c small { display: block; font-weight: 400; font-size: .625rem; }
+.bx-keym th { text-align: center; white-space: normal; font-size: .6875rem; }
+.bx-keym th i { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .25rem; }
+.bx-keyd td.c { text-align: center; font-weight: 700; color: #15201b; font-variant-numeric: tabular-nums; }
+.bx-keyd td.bad { color: var(--bad); font-weight: 600; }
+.bx-keyd th { white-space: normal; font-size: .6875rem; }
+@media (max-width: 820px) { .bx-prow { grid-template-columns: minmax(0, 1fr) 6rem; } .bx-icons { grid-column: 1 / -1; grid-row: 2; } }
+.bx-keyd td.lead small { display: block; color: var(--color-fg-muted); font-size: .6875rem; }
+.bx-keyd th:nth-child(2), .bx-keyd td:nth-child(2) { text-align: left; }
+.bx-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+.bx-pcol { min-width: 0; display: flex; flex-direction: column; gap: .4rem; }
+.bx-pcol h3 { margin: 0; font-size: var(--cds-font-size-body); padding: .35rem .6rem; border-radius: 8px; background: color-mix(in srgb, var(--color-fg) 5%, var(--color-bg)); }
+.bx-pair .bx-prow { grid-template-columns: minmax(6rem, 9.5rem) minmax(0, 1fr) 7.5rem; gap: .6rem; }
+.bx-pair .bx-icons { gap: 2px; }
+@media (max-width: 1100px) { .bx-pair { grid-template-columns: minmax(0, 1fr); } }
+.bx-pair .bx-icons { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; max-width: 22rem; }
+.bx-pair .bx-prow { min-height: 3.4rem; grid-template-columns: minmax(6rem, 9.5rem) minmax(0, 1fr) 5.2rem; }
+.bx-prow .tt small { display: block; color: var(--color-fg-muted); }

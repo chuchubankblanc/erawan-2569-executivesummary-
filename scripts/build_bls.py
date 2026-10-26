@@ -58,6 +58,17 @@ ERRORS = [
 NO_TX = ('เสียชีวิต ณ จุดเกิดเหตุ', 'ไม่มีการรักษา')
 
 
+CODE_GROUPS = ['25 แดง', '25 เหลือง', '25 เขียว', '25 ขาว/ไม่ระบุสี', 'รหัสอื่น']
+
+
+def code_group(r):
+    """รหัส 25 (อุบัติเหตุยานยนต์) แยกตามสี และรหัสอื่นทั้งหมด (รวมเคสที่ไม่มีรหัส)"""
+    if clean(r['code']) != '25':
+        return 'รหัสอื่น'
+    c = clean(r['color'])
+    return '25 ' + c if c in ('แดง', 'เหลือง', 'เขียว') else '25 ขาว/ไม่ระบุสี'
+
+
 def num(v):
     try:
         x = float(clean(v))
@@ -108,6 +119,7 @@ def main():
     ]
 
     fields, errors, levels = Counter(), Counter(), Counter()
+    keying = Counter()   # (หน่วย, โซน, เขต, กลุ่มรหัส, n|keyed)
     rows_out, good_rows = [], []
     cand = {}   # หน่วย -> เคสทั้งหมด สำหรับเลือกตัวอย่างดีสุด/แย่สุด
     for r in bls.to_dict('records'):
@@ -115,6 +127,9 @@ def main():
         d = clean(r['amphoe']).removeprefix('เขต') if z else 'ไม่ระบุพื้นที่'
         u = r['u']
         found = clean(r['outcome']) == 'พบเหตุ'
+        grp = code_group(r)
+        keying[(u, z, d, grp, 'n')] += 1
+        keying[(u, z, d, grp, 'keyed')] += not blank(r['outcome'])
         tx = found and clean(r['care']) not in NO_TX
         miss, req = [], 0
         for key, col, label, _, scope in FIELDS:
@@ -215,6 +230,7 @@ def main():
     def dump(name, obj):
         (out / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 
+    dump('keying.json', pivot(keying, ['unit', 'zone', 'district', 'grp'], ['n', 'keyed']))
     dump('fields.json', pivot(fields, ['unit', 'zone', 'district', 'field'], ['req', 'filled']))
     dump('errors.json', pivot(errors, ['unit', 'zone', 'district', 'err'], ['n', 'base']))
     dump('examples.json', [{k: v for k, v in e.items() if k != 'id_full'} for e in examples])

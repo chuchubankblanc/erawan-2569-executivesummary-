@@ -13,6 +13,13 @@
   let zone = 'all';
   let F = [], E = [], LV = [], META = [], GEO = [], EX = [];
   let exUnit = null;
+  let KY = [];
+  let keyGrp = 'r25';
+  // chips pick the colour within code 25; the right-hand chart is always every other code
+  const KGROUPS = [['r25', 'รหัส 25 ทุกสี', '#5b6a63'], ['25 แดง', '25 แดง', '#c8323c'], ['25 เหลือง', '25 เหลือง', '#d9a21b'], ['25 เขียว', '25 เขียว', '#2f8a4a']];
+  const grpOk = (g, k) => (k === 'all' ? true : k === 'r25' ? g.startsWith('25') : g === k);
+  const KEYED = '#2f8a6a', UNKEYED = '#e58f8f';
+  const ICONS = 10;   // 1 ambulance = 10% of a unit's cases in that group
   const TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const thDate = (s) => { const [d, t] = s.split(' '); const [y, m, dd] = d.split('-'); return +dd + ' ' + TH[+m - 1] + ' ' + String((+y + 543) % 100) + ' · ' + t + ' น.'; };
 
@@ -446,6 +453,157 @@
       ' · เลขปฏิบัติการปิด 2 หลักท้าย เลขเต็มอยู่ในไฟล์ Excel สำหรับผู้นำเสนอ · เวลาสั่งการบันทึกอัตโนมัติโดยศูนย์สั่งการ';
   }
 
+  /* code 25 vs other codes: was the outcome keyed at all (0/blank = nothing keyed after dispatch) */
+  function sumKey(filter, key) {
+    const m = new Map();
+    KY.forEach((r) => {
+      if (!inZone(r) || !filter(r)) return;
+      const k = key(r);
+      const x = m.get(k) || { n: 0, keyed: 0 };
+      x.n += +r.n; x.keyed += +r.keyed;
+      m.set(k, x);
+    });
+    return m;
+  }
+  function ambulance(color, outline) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 16');
+    svg.setAttribute('aria-hidden', 'true');
+    const add = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); svg.appendChild(e); return e; };
+    add('path', { d: 'M1 3.5h13.5v9H1zM14.5 6.5h4.2l3.8 3.6v2.4h-8z', fill: color, stroke: outline || 'none', 'stroke-width': outline ? 0.8 : 0 });
+    add('path', { d: 'M6.1 5.5h1.8v1.6h1.6v1.8H7.9v1.6H6.1V8.9H4.5V7.1h1.6z', fill: outline ? outline : '#fff' });
+    add('circle', { cx: 5, cy: 13, r: 1.9, fill: outline ? outline : '#24332c' });
+    add('circle', { cx: 18, cy: 13, r: 1.9, fill: outline ? outline : '#24332c' });
+    return svg;
+  }
+  function drawPicto(box, list, glabel) {
+    box.replaceChildren();
+    list.forEach((x) => {
+      const row = el('div', 'bx-prow' + (isFd(x.u) ? '' : ' bench') + (unit === x.u ? ' on' : ''));
+      const nm = el('span', 'nm', x.u === EBENCH ? 'ศูนย์เอราวัณ (เกณฑ์เทียบ)' : x.u);
+      nm.appendChild(el('small', null, fmt(x.n) + ' เคส'));
+      const icons = el('div', 'bx-icons');
+      const on = Math.round(x.p * ICONS);
+      for (let i = 0; i < ICONS; i++) icons.appendChild(i < on ? ambulance(KEYED) : ambulance('transparent', UNKEYED));
+      const tt = el('span', 'tt');
+      const b = el('b', null, pct(x.p)); b.style.color = x.p >= 0.9 ? KEYED : x.p >= 0.7 ? '#a86b00' : 'var(--bad)';
+      tt.append(b, el('small', null, 'ไม่คีย์ ' + fmt(x.n - x.keyed)));
+      row.append(nm, icons, tt);
+      row.addEventListener('click', () => setUnit(unit === x.u ? 'all' : x.u));
+      hover(row, x.u + ' · ' + glabel, ['คีย์ผลปฏิบัติงาน ' + fmt(x.keyed) + ' เคส (' + pct1(x.p) + ')', 'ไม่คีย์ (0/ว่าง) ' + fmt(x.n - x.keyed) + ' เคส']);
+      box.appendChild(row);
+    });
+  }
+  function renderKeying() {
+    const chips = $('bx-key-grp');
+    chips.replaceChildren();
+    KGROUPS.forEach(([k, lb, c]) => {
+      const b = el('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(keyGrp === k));
+      const i = el('i'); i.style.background = c;
+      b.append(i, document.createTextNode(lb));
+      b.addEventListener('click', () => { keyGrp = k; renderKeying(); });
+      chips.appendChild(b);
+    });
+    const glabel = KGROUPS.find((g) => g[0] === keyGrp)[1];
+    const byU = sumKey((r) => grpOk(r.grp, keyGrp), (r) => r.unit);
+    const allU = sumKey(() => true, (r) => r.unit);
+    const pick = (u) => (unit === 'all' ? isFd(u) : u === unit);
+    const tot = [...byU.entries()].filter(([u]) => pick(u)).reduce((a, [, x]) => ({ n: a.n + x.n, keyed: a.keyed + x.keyed }), { n: 0, keyed: 0 });
+    const other = [...sumKey((r) => r.grp === 'รหัสอื่น' && pick(r.unit), () => 1).values()][0] || { n: 0, keyed: 0 };
+    const all = [...allU.entries()].filter(([u]) => pick(u)).reduce((a, [, x]) => a + x.n, 0);
+
+    const lead = $('bx-key-lead');
+    lead.replaceChildren();
+    const k = (l, v, sub, color) => { const d = el('div', 'k'); const vv = el('span', 'v', v); if (color) vv.style.color = color; d.append(el('span', 'l', l), vv, el('span', 's', sub)); lead.appendChild(d); };
+    const who = unit === 'all' ? 'มูลนิธิ/กู้ชีพ' : short(unit);
+    k(glabel + ' · ' + who, fmt(tot.n), share(tot.n, all) + ' ของเคส BLS');
+    k('คีย์ผลปฏิบัติงานแล้ว', share(tot.keyed, tot.n), fmt(tot.keyed) + ' เคส', KEYED);
+    k('ไม่คีย์ (0 หรือว่าง)', fmt(tot.n - tot.keyed), share(tot.n - tot.keyed, tot.n) + ' ของ' + glabel, 'var(--bad)');
+    k('เทียบ: รหัสอื่นคีย์แล้ว', share(other.keyed, other.n), 'จาก ' + fmt(other.n) + ' เคส · ไม่คีย์ ' + fmt(other.n - other.keyed));
+
+    const rows = [...byU.entries()].filter(([, x]) => x.n > 0).map(([u, x]) => ({ u, ...x, p: x.keyed / x.n }));
+    const fd = rows.filter((x) => isFd(x.u)).sort((a, b) => b.p - a.p);
+    const order = fd.concat(rows.filter((x) => !isFd(x.u)));
+    $('bx-key-h25').textContent = glabel === 'รหัส 25 ทุกสี' ? 'รหัส 25 อุบัติเหตุยานยนต์ (ทุกสี)' : 'รหัส ' + glabel;
+    const byO = sumKey((r) => r.grp === 'รหัสอื่น', (r) => r.unit);
+    drawPicto($('bx-key-picto'), order, glabel);
+    drawPicto($('bx-key-picto2'), order.map((x) => { const o = byO.get(x.u) || { n: 0, keyed: 0 }; return { u: x.u, n: o.n, keyed: o.keyed, p: o.n ? o.keyed / o.n : 0 }; }), 'รหัสอื่น');
+    const leg = $('bx-key-leg');
+    leg.replaceChildren();
+    [[KEYED, 'คีย์ผลการปฏิบัติงานแล้ว'], [UNKEYED, 'ไม่คีย์ (0 หรือว่าง)']].forEach(([c, l]) => { const s1 = el('span'); const i = el('i', 'zx-sw'); i.style.background = c; s1.append(i, el('span', null, l)); leg.appendChild(s1); });
+    leg.appendChild(el('span', null, '1 รูปรถ = 10% ของเคสในกลุ่มนั้นของแต่ละหน่วย'));
+    $('bx-key-note').textContent = 'ซ้าย ' + glabel + ' · ขวา รหัสอื่นที่ไม่ใช่ 25 · ' + (zone === 'all' ? 'ทั้ง กทม.' : zone === 0 ? 'ไม่ระบุพื้นที่' : 'Zone ' + zone) + ' · เรียงจากคีย์ครบมากไปน้อย · กดแถวเพื่อเลือกมูลนิธิ · ถ้าผลการปฏิบัติงานเป็น 0 หรือว่าง ถือว่าไม่มีการคีย์ข้อมูลอื่นต่อ';
+
+    // matrix: unit x code group
+    const cols = [['25 แดง', '#c8323c'], ['25 เหลือง', '#d9a21b'], ['25 เขียว', '#2f8a4a'], ['r25', '#5b6a63'], ['รหัสอื่น', '#6a7c8f']];
+    const mt = $('bx-keym');
+    const h = el('tr');
+    h.appendChild(el('th', null, 'หน่วย'));
+    cols.forEach(([g, c]) => { const th = el('th'); const i = el('i'); i.style.background = c; th.append(i, document.createTextNode(g === 'r25' ? 'รหัส 25 รวม' : g)); h.appendChild(th); });
+    mt.tHead.replaceChildren(h);
+    const cell = sumKey(() => true, (r) => r.unit + '|' + r.grp);
+    const tb = mt.tBodies[0];
+    tb.replaceChildren();
+    order.forEach((x) => {
+      const tr = el('tr', isFd(x.u) ? '' : 'bench');
+      tr.appendChild(el('td', null, short(x.u)));
+      cols.forEach(([g]) => {
+        let c = { n: 0, keyed: 0 };
+        cell.forEach((v, key) => { const [uu, gg] = key.split('|'); if (uu === x.u && grpOk(gg, g)) { c.n += v.n; c.keyed += v.keyed; } });
+        if (!c.n) { tr.appendChild(el('td', 'na', '—')); return; }
+        const v = c.keyed / c.n;
+        const td = el('td', 'c', c.n < 10 ? '' : pct(v));
+        td.appendChild(el('small', null, fmt(c.n) + ' เคส'));
+        if (c.n >= 10) td.style.background = okColor(v);
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+
+    // districts: code 25 keyed / not keyed
+    const pickU = (r) => (unit === 'all' ? isFd(r.unit) : r.unit === unit);
+    const d25 = sumKey((r) => pickU(r) && grpOk(r.grp, keyGrp), (r) => r.district);
+    const dOther = sumKey((r) => pickU(r) && r.grp === 'รหัสอื่น', (r) => r.district);
+    const leadU = new Map();
+    KY.forEach((r) => {
+      if (!inZone(r) || !isFd(r.unit) || !grpOk(r.grp, keyGrp)) return;
+      const m = leadU.get(r.district) || new Map();
+      m.set(r.unit, (m.get(r.unit) || 0) + +r.n);
+      leadU.set(r.district, m);
+    });
+    const dt = $('bx-keyd');
+    const hd = el('tr');
+    ['เขต', 'มูลนิธิหลักในเขต', glabel + ' (เคส)', 'คีย์ครบ', 'ไม่ครบ (0/ว่าง)', '% คีย์'].concat(keyGrp === 'รหัสอื่น' || keyGrp === 'all' ? [] : ['รหัสอื่น % คีย์']).forEach((t) => hd.appendChild(el('th', null, t)));
+    dt.tHead.replaceChildren(hd);
+    const db = dt.tBodies[0];
+    db.replaceChildren();
+    [...d25.entries()].filter(([, x]) => x.n > 0).sort((a, b) => (b[1].n - b[1].keyed) - (a[1].n - a[1].keyed)).forEach(([d, x]) => {
+      const tr = el('tr');
+      tr.appendChild(el('td', null, d));
+      const m = leadU.get(d);
+      const top = m ? [...m.entries()].sort((a, b) => b[1] - a[1])[0] : null;
+      const ld = el('td', 'lead', top ? short(top[0]) : '—');
+      if (top) ld.appendChild(el('small', null, share(top[1], d3.sum([...m.values()])) + ' ของเคสในเขต'));
+      tr.appendChild(ld);
+      tr.appendChild(el('td', null, fmt(x.n)));
+      tr.appendChild(el('td', null, fmt(x.keyed)));
+      tr.appendChild(el('td', x.n - x.keyed ? 'bad' : null, fmt(x.n - x.keyed)));
+      const v = x.keyed / x.n;
+      const c = el('td', 'c', pct(v)); c.style.background = okColor(v); tr.appendChild(c);
+      if (!(keyGrp === 'รหัสอื่น' || keyGrp === 'all')) {
+        const o = dOther.get(d);
+        const ov = o && o.n ? o.keyed / o.n : null;
+        const c2 = el('td', 'c', ov == null ? '—' : pct(ov)); if (ov != null) c2.style.background = okColor(ov); tr.appendChild(c2);
+      }
+      if (m) hover(tr, 'เขต' + d + ' · ' + glabel, [...m.entries()].sort((a, b) => b[1] - a[1]).map(([u, n]) => short(u) + ' ' + fmt(n) + ' เคส'));
+      db.appendChild(tr);
+    });
+    $('bx-keyd-note').textContent = (unit === 'all' ? 'ทุกมูลนิธิ/กู้ชีพ' : short(unit)) + ' · เรียงตามจำนวนเคสที่ไม่คีย์มากไปน้อย (เขตที่ควรตามก่อนอยู่บนสุด) · วางเมาส์เพื่อดูทุกหน่วยในเขต';
+  }
+
   function renderFlow() {
     const tb = $('bx-flow').tBodies[0];
     tb.replaceChildren();
@@ -460,11 +618,11 @@
   function setZone(z) { zone = z; draw(); }
 
   function draw() {
-    const ds = ['fields', 'errors', 'levels', 'meta', 'geo'].map((k) => dash.data(k));
+    const ds = ['fields', 'errors', 'levels', 'meta', 'geo', 'keying'].map((k) => dash.data(k));
     const err = $('zx-err');
     if (ds.some((d) => d.status !== 'ok')) { err.hidden = ds.some((d) => d.status === 'loading'); return; }
     err.hidden = true;
-    [F, E, LV, META, GEO] = ds.map((d) => d.data);
+    [F, E, LV, META, GEO, KY] = ds.map((d) => d.data);
     // example cases are case-level data: published only where the page is private, so the section hides without them
     const ex = dash.data('examples');
     EX = ex.status === 'ok' ? ex.data : [];
@@ -473,6 +631,7 @@
     renderSide();
     renderPraise();
     renderKpis();
+    renderKeying();
     renderHeat();
     renderExamples();
     renderArea();
