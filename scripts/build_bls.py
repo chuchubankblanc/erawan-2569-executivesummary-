@@ -99,6 +99,7 @@ def main():
     ap.add_argument('--out', default=str(ROOT / 'docs' / 'bls' / 'data'))
     ap.add_argument('--zones', default=str(ROOT / 'config' / 'zones.csv'))
     ap.add_argument('--cases-xlsx')
+    ap.add_argument('--keying-dir', help='เขียนไฟล์ Excel รายมูลนิธิ 4 ชีต: รหัส 25 / รหัสอื่น × คีย์ครบ / ไม่ครบ (มีเลขปฏิบัติการ ห้าม commit)')
     ap.add_argument('--per-unit-dir', help='เขียนไฟล์ Excel แยกรายมูลนิธิ (มีเลขปฏิบัติการ ห้าม commit)')
     a = ap.parse_args()
     out = Path(a.out)
@@ -120,7 +121,7 @@ def main():
 
     fields, errors, levels = Counter(), Counter(), Counter()
     keying = Counter()   # (หน่วย, โซน, เขต, กลุ่มรหัส, n|keyed)
-    rows_out, good_rows = [], []
+    rows_out, good_rows, key_rows = [], [], []
     cand = {}   # หน่วย -> เคสทั้งหมด สำหรับเลือกตัวอย่างดีสุด/แย่สุด
     for r in bls.to_dict('records'):
         z = int(r['zone'])
@@ -130,6 +131,12 @@ def main():
         grp = code_group(r)
         keying[(u, z, d, grp, 'n')] += 1
         keying[(u, z, d, grp, 'keyed')] += not blank(r['outcome'])
+        if a.keying_dir:
+            key_rows.append({'หน่วย': u, 'is25': grp != 'รหัสอื่น', 'keyed': not blank(r['outcome']),
+                             'เลขปฏิบัติการ': r['id'], 'วัน-เวลารับแจ้ง': r['dtp'], 'รถ': clean(r['รถที่ออกปฏิบัติการ']),
+                             'โซน': z, 'เขต': d, 'แขวง': clean(r['tambon']),
+                             'รหัสอาการ': clean(r['code']) + clean(r['color']) + clean(r['grade']),
+                             'ผลการปฏิบัติงาน': clean(r['outcome']) if not blank(r['outcome']) else '(0 หรือว่าง)'})
         tx = found and clean(r['care']) not in NO_TX
         miss, req = [], 0
         for key, col, label, _, scope in FIELDS:
@@ -257,6 +264,8 @@ def main():
             ex.to_excel(xw, sheet_name='ตัวอย่างดีสุด-แย่สุด', index=False)
             highlight_errors(xw.sheets['เคสที่ต้องแก้'], list(pd.DataFrame(rows_out).columns))
         print('wrote', a.cases_xlsx, len(rows_out), 'rows')
+    if a.keying_dir:
+        write_keying(Path(a.keying_dir), key_rows)
     if a.per_unit_dir:
         write_per_unit(Path(a.per_unit_dir), rows_out, level_rows, fields, errors, good_rows)
     for f in sorted(out.glob('*.json')):
@@ -340,6 +349,43 @@ def write_per_unit(folder, rows_out, level_rows, fields, errors, good_rows):
                         for c in row:
                             c.fill = YELLOW
         print('wrote', path.name, len(gu), 'complete,', len(cu), 'to fix,', len(lu), 'level rows')
+
+
+def write_keying(folder, key_rows):
+    """หนึ่งไฟล์ต่อหนึ่งมูลนิธิ 4 ชีต: รหัส 25 คีย์ครบ / ไม่ครบ · รหัสอื่น คีย์ครบ / ไม่ครบ (คีย์ = มีผลการปฏิบัติงาน)"""
+    from openpyxl.utils import get_column_letter
+    folder.mkdir(parents=True, exist_ok=True)
+    df = pd.DataFrame(key_rows)
+    sort = ['โซน', 'เขต', 'แขวง', 'วัน-เวลารับแจ้ง']
+    sheets = [('1. รหัส25 คีย์ครบ', True, True), ('2. รหัส25 ไม่ครบ', True, False),
+              ('3. รหัสอื่น คีย์ครบ', False, True), ('4. รหัสอื่น ไม่ครบ', False, False)]
+    for u, du in df.groupby('หน่วย'):
+        path = folder / f"BLS_2569_คีย์ผลปฏิบัติงาน_{u.replace('/', '-').replace(' ', '_')}.xlsx"
+        counts = []
+        with pd.ExcelWriter(path, engine='openpyxl') as xw:
+            for name, is25, keyed in sheets:
+                part = du[(du['is25'] == is25) & (du['keyed'] == keyed)].sort_values(sort).drop(columns=['หน่วย', 'is25', 'keyed'])
+                part.to_excel(xw, sheet_name=name, index=False)
+                ws = xw.sheets[name]
+                ws.freeze_panes = 'A2'
+                ws.auto_filter.ref = ws.dimensions
+                ws.sheet_properties.tabColor = '2F8A6A' if keyed else 'D9434B'
+                for i, col in enumerate(part.columns, 1):
+                    ws.column_dimensions[get_column_letter(i)].width = 20 if col != 'เขต' else 16
+                if not keyed:
+                    for row in ws.iter_rows(min_row=2):
+                        for c in row:
+                            c.fill = PINK
+                counts.append(len(part))
+        print('wrote', path.name, counts)
+
+
+def _pink():
+    from openpyxl.styles import PatternFill
+    return PatternFill('solid', start_color='FBE3E3', end_color='FBE3E3')
+
+
+PINK = _pink()
 
 
 def _yellow():
