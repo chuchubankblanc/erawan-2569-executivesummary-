@@ -9,7 +9,7 @@
   const AGES = ['เด็ก', 'ผู้ใหญ่', 'ผู้สูงอายุ', 'ไม่ระบุ'];
   const AGEDEF = { 'เด็ก': 'เด็ก 0–14 ปี', 'ผู้ใหญ่': 'ผู้ใหญ่ 15–59 ปี', 'ผู้สูงอายุ': 'ผู้สูงอายุ ≥60 ปี', 'ไม่ระบุ': 'ไม่ระบุอายุ' };
   const SEXES = ['ชาย', 'หญิง', 'ไม่ระบุ'];
-  const CPRS = ['CPR', 'CPR + AED/DF', 'AED/DF อย่างเดียว', 'ไม่ได้ทำ (No)'];
+  const CPRS = ['CPR', 'AED/DF', 'ไม่ได้ทำ (No)'];
   const DEAD = 'เสียชีวิต ณ จุดเกิดเหตุ';
   const NOHOSP = 'ไม่ได้นำส่ง / ไม่มีบันทึก';
   const DOW = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
@@ -50,12 +50,46 @@
   const LV7NAME = { Basic: 'BLS (Basic)', Advance: 'ALS (Advance)', ML: 'ML', CLS: 'CLS', FR: 'FR', ERB: 'ERB', 'ไม่ระบุ': 'ไม่ระบุระดับ' };
   const LV7C = { Basic: 'var(--lv-basic)', Advance: 'var(--lv-adv)', ML: 'var(--lv-ml)', CLS: 'var(--lv-cls)', FR: 'var(--lv-fr)', ERB: 'var(--lv-erb)', 'ไม่ระบุ': 'var(--lv-unk)' };
 
+  /* English descriptions shown under Thai labels (exact-text lookup) */
+  const EN = {
+    'ทุกหน่วย': 'All units', 'เฉพาะรถศูนย์เอราวัณ': 'Erawan Center ambulances only', 'ทั้ง กทม.': 'All Bangkok', 'ทุกระดับ': 'All levels',
+    'อื่นๆ': 'Other', 'อื่นๆ (CLS · FR · ERB)': 'Other', 'ไม่ระบุ': 'Not specified', 'ไม่ระบุระดับ': 'Level not specified',
+    'ภาพรวม': 'Overview', 'ผู้ป่วย': 'Patients', 'CPR และผลลัพธ์': 'CPR & outcomes', 'ชุดรหัสอาการ': 'Symptom code sets', 'หน่วยที่ออก': 'Responding units', 'ควรตรวจ': 'Data to check',
+    'ตัวชี้วัด': 'Indicator', 'ปริมาณ': 'Volume', 'จำนวนเคส': 'Cases', 'เฉลี่ยต่อเดือน': 'Monthly average', 'จำนวนหน่วยที่ออก': 'Units responding', 'หน่วยอันดับ 1': 'Top unit',
+    'เด็ก (0–14 ปี)': 'Children (0–14 y)', 'ผู้ใหญ่ (15–59 ปี)': 'Adults (15–59 y)', 'ผู้สูงอายุ (≥60 ปี)': 'Elderly (≥60 y)', 'ชาย / หญิง': 'Male / Female',
+    'ทำ CPR หรือ AED/DF': 'CPR or AED/DF performed', 'เสียชีวิต ณ จุดเกิดเหตุ': 'Death at scene', 'นำส่งห้องฉุกเฉิน': 'Transported to ER',
+    'ชุดรหัสอาการ (รหัส-สี-ระดับ)': 'Symptom code set (code-colour-level)', 'อันดับ 1': 'Rank 1', 'อันดับ 2': 'Rank 2', 'อันดับ 3': 'Rank 3',
+    'พื้นที่และเวลา': 'Place & time', 'แขวงพบมากสุด': 'Top subdistrict', 'ชั่วโมงพีค': 'Peak hour', 'วันพีค': 'Peak day',
+    'ผลปฏิบัติงาน': 'Operation result', 'พบเหตุ': 'Incident found', 'ไม่พบเหตุ': 'Incident not found', 'ไม่มีบันทึกผล': 'No result recorded',
+    'โซน': 'Zone', 'เขต': 'District', 'เคสรวม': 'Total cases', 'สัดส่วนระดับ': 'Level mix', 'ผู้สูงอายุ': 'Elderly', 'ทำ CPR/AED': 'CPR/AED', 'ชุดรหัสอันดับ 1': 'Top code set',
+    'เด็ก 0–14 ปี': 'Children 0–14 y', 'ผู้ใหญ่ 15–59 ปี': 'Adults 15–59 y', 'ผู้สูงอายุ 60 ปีขึ้นไป': 'Elderly 60+ y', 'ไม่ระบุอายุ': 'Age not specified',
+    'ชาย': 'Male', 'หญิง': 'Female',
+    'รอดชีวิตหลัง CPR': 'Survived after CPR', 'รอดชีวิต (มีบันทึกผล)': 'Survived (outcome recorded)', 'รอดชีวิต (ช่องผลว่าง)': 'Survived (outcome blank)', 'เสียชีวิตขณะนำส่ง': 'Died during transport',
+    'CPR อย่างเดียว': 'CPR only', 'ใช้ AED/DF (มีหรือไม่มี CPR)': 'AED/DF used (with or without CPR)', 'รอดชีวิต': 'survived',
+    'โรงพยาบาล': 'Hospital', 'รวม': 'Total', '% ของเคสที่นำส่ง': '% of transported', 'เทียบ': 'Compare', 'หน่วย': 'Unit', 'กลุ่ม': 'Group', 'สัดส่วน': 'Share',
+    'ไม่ได้นำส่ง / ไม่มีบันทึก': 'Not transported / not recorded',
+    'จันทร์': 'Monday', 'อังคาร': 'Tuesday', 'พุธ': 'Wednesday', 'พฤหัสบดี': 'Thursday', 'ศุกร์': 'Friday', 'เสาร์': 'Saturday', 'อาทิตย์': 'Sunday',
+    'ศูนย์เอราวัณ': 'Erawan Center', 'มูลนิธิ / กู้ชีพ': 'Foundations / rescue units',
+    'เคสที่ออก': 'Cases', 'สัดส่วน ALS': 'ALS share', 'ผู้ป่วยสูงอายุ': 'Elderly patients', 'รหัสสีแดง': 'Red code', 'ทำ CPR/AED (เคส)': 'CPR/AED (cases)', 'เสียชีวิต ณ จุดเกิดเหตุ (เคส)': 'Death at scene (cases)',
+    'เคสที่รับ': 'Cases received', 'ส่วนแบ่งของเคสที่นำส่ง': 'Share of transported', 'มาจากหน่วย ALS': 'From ALS units', 'ส่งโดยศูนย์เอราวัณ': 'Sent by Erawan Center', 'ล้างการเลือก': 'Clear',
+    'ทุกรหัสสี': 'All colours', 'แดง': 'Red', 'เหลือง': 'Yellow', 'เขียว': 'Green', 'ขาว': 'White', 'ต่อ ตร.กม.': 'per km²'
+  };
+  const NOEN = new Set(['OPTION', 'I', 'B', 'SMALL']);
+  function addEn(node, key) {
+    const t = EN[key];
+    if (t) node.appendChild(el('small', 'en', t));
+    return node;
+  }
+
   const C = () => ({ Basic: 'var(--lv-basic)', Advance: 'var(--lv-adv)', ML: 'var(--lv-ml)', 'อื่นๆ': 'var(--lv-oth)', 'ไม่ระบุ': 'var(--lv-unk)' });
 
   function el(tag, cls, text) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (text != null) e.textContent = text;
+    if (text != null) {
+      e.textContent = text;
+      if (cls !== 'en' && !NOEN.has(e.tagName) && EN[text]) e.appendChild(Object.assign(document.createElement('small'), { className: 'en', textContent: EN[text] }));
+    }
     return e;
   }
   function monthLabel(m) {
@@ -65,6 +99,8 @@
   const short = (s) => s.replace(/^ศูนย์บริการการแพทย์ฉุกเฉินกรุงเทพมหานคร \(ศูนย์เอราวัณ\)/, 'เอราวัณ');
   const zlabel = (z) => (z === 'all' ? 'ทั้ง กทม. (11 โซน)' : 'Zone ' + z);
   const dlabel = (z, d) => (d === 'all' ? zlabel(z) : 'Zone ' + z + ' · เขต' + d) + (org === 'erawan' ? ' · เฉพาะรถศูนย์เอราวัณ' : '');
+  const zlabelEn = (z) => (z === 'all' ? 'all Bangkok (11 zones)' : 'Zone ' + z);
+  const dlabelEn = (z, d) => (d === 'all' ? zlabelEn(z) : 'Zone ' + z + ' · ' + d + ' district') + (org === 'erawan' ? ' · Erawan ambulances only' : '');
   const hh = (h) => String(h).padStart(2, '0') + ':00–' + String(h).padStart(2, '0') + ':59';
   const share = (n, d) => (d ? pct(n / d) : '—');
 
@@ -204,6 +240,7 @@
     const s = el('span');
     if (o.sw) { const i = el('i', 'sw'); i.style.background = o.sw; s.appendChild(i); }
     s.appendChild(document.createTextNode(label));
+    addEn(s, label);
     if (o.part) s.appendChild(el('small', 'part', o.part));
     b.appendChild(s);
     b.appendChild(el('b', null, fmt(n)));
@@ -271,42 +308,50 @@
     const cnt = g4of(base.lv);
     const ol = $('zx-sum');
     ol.replaceChildren();
-    const li = (label, parts, focus) => {
+    const li = (label, parts, focus, en) => {
       const x = el('li');
       x.appendChild(el('span', 'k', label));
       const v = el('span', 'v');
       parts.forEach((p) => { if (typeof p === 'string') v.appendChild(document.createTextNode(p)); else v.appendChild(el('b', null, p.b)); });
       if (focus) v.appendChild(el('span', 'focus', focus));
+      if (en) v.appendChild(el('span', 'en', en));
       x.appendChild(v);
       ol.appendChild(x);
     };
     const oth = base.lv;
     li('ภาพรวม', [dlabel(zone, sel) + ' มี ', { b: fmt(base.total) }, ' เคส: Basic ', { b: fmt(cnt.Basic) }, ' (' + share(cnt.Basic, base.total) + ') · Advance ', { b: fmt(cnt.Advance) }, ' (' + share(cnt.Advance, base.total) + ') · ML ', { b: fmt(cnt.ML) }, ' (' + share(cnt.ML, base.total) + ') · อื่นๆ ', { b: fmt(cnt['อื่นๆ']) }, ' (CLS ' + fmt(oth.CLS || 0) + ', FR ' + fmt(oth.FR || 0) + ', ERB ' + fmt(oth.ERB || 0) + ') · ไม่ระบุระดับ ', { b: fmt(cnt['ไม่ระบุ']) }],
-      cnt.Advance ? 'เคส Basic มากกว่า Advance ประมาณ ' + d3.format('.1f')(cnt.Basic / cnt.Advance) + ' เท่า' : null);
+      cnt.Advance ? 'เคส Basic มากกว่า Advance ประมาณ ' + d3.format('.1f')(cnt.Basic / cnt.Advance) + ' เท่า' : null,
+      fmt(base.total) + ' cases in ' + dlabelEn(zone, sel) + ': Basic ' + fmt(cnt.Basic) + ' (' + share(cnt.Basic, base.total) + ') · Advance ' + fmt(cnt.Advance) + ' (' + share(cnt.Advance, base.total) + ') · ML ' + fmt(cnt.ML) + ' · Other ' + fmt(cnt['อื่นๆ']) + ' · level not specified ' + fmt(cnt['ไม่ระบุ']) + (cnt.Advance ? ' · Basic ≈ ' + d3.format('.1f')(cnt.Basic / cnt.Advance) + '× Advance' : ''));
 
     const dead = trv(cur, 'care', DEAD);
     const th = top(new Map([...cur.hosp.entries()].filter((e) => e[0] !== NOHOSP).map((e) => [e[0], e[1].total])), 1)[0];
     const tp = transported(cur);
     li('ผู้ป่วย', [(lf === 'all' ? '' : 'เฉพาะ ' + lf + ': ') + 'ผู้สูงอายุ (≥60 ปี) ', { b: share(trv(cur, 'age', 'ผู้สูงอายุ'), cur.total) }, ' · ผู้ใหญ่ (15–59) ', { b: share(trv(cur, 'age', 'ผู้ใหญ่'), cur.total) }, ' · เด็ก (0–14) ', { b: share(trv(cur, 'age', 'เด็ก'), cur.total) }, ' · ชาย ', { b: share(trv(cur, 'sex', 'ชาย'), cur.total) }, ' หญิง ', { b: share(trv(cur, 'sex', 'หญิง'), cur.total) }],
-      'ไม่ระบุอายุ ' + share(trv(cur, 'age', 'ไม่ระบุ'), cur.total) + ' · ไม่ระบุเพศ ' + share(trv(cur, 'sex', 'ไม่ระบุ'), cur.total) + ' ของเคส');
+      'ไม่ระบุอายุ ' + share(trv(cur, 'age', 'ไม่ระบุ'), cur.total) + ' · ไม่ระบุเพศ ' + share(trv(cur, 'sex', 'ไม่ระบุ'), cur.total) + ' ของเคส',
+      'Elderly (≥60) ' + share(trv(cur, 'age', 'ผู้สูงอายุ'), cur.total) + ' · adults ' + share(trv(cur, 'age', 'ผู้ใหญ่'), cur.total) + ' · children ' + share(trv(cur, 'age', 'เด็ก'), cur.total) + ' · male ' + share(trv(cur, 'sex', 'ชาย'), cur.total) + ', female ' + share(trv(cur, 'sex', 'หญิง'), cur.total) + ' · age not specified ' + share(trv(cur, 'age', 'ไม่ระบุ'), cur.total));
     li('CPR และผลลัพธ์', ['ทำ CPR/AED ', { b: fmt(cprAny(cur)) }, ' เคส · เสียชีวิต ณ จุดเกิดเหตุ ', { b: fmt(dead) }, ' เคส (' + share(dead, cur.total) + ') · นำส่งห้องฉุกเฉิน ', { b: fmt(tp) }, ' เคส (' + share(tp, cur.total) + ')'],
-      th ? 'รพ. ที่รับมากสุด: ' + th[0] + ' ' + fmt(th[1]) + ' เคส (' + share(th[1], tp) + ' ของเคสที่นำส่ง)' : null);
+      th ? 'รพ. ที่รับมากสุด: ' + th[0] + ' ' + fmt(th[1]) + ' เคส (' + share(th[1], tp) + ' ของเคสที่นำส่ง)' : null,
+      'CPR/AED performed in ' + fmt(cprAny(cur)) + ' cases · death at scene ' + fmt(dead) + ' (' + share(dead, cur.total) + ') · transported to ER ' + fmt(tp) + ' (' + share(tp, cur.total) + ')' + (th ? ' · top receiving hospital: ' + fmt(th[1]) + ' cases (' + share(th[1], tp) + ' of transports)' : ''));
 
     const cg = {};
     G4.forEach((g) => { cg[g] = cohort(zone, sel, g); });
     const tcs = (c) => top(c.tr.combo, 3).map((x) => x[0] + ' (' + (cname(x[0]) || '—') + ') ' + fmt(x[1])).join(' · ') || '—';
     li('ชุดรหัสอาการ', ['ที่พบมากสุด Basic: ', { b: tcs(cg.Basic) }, ' · Advance: ', { b: tcs(cg.Advance) }],
-      'อ่านเช่น 25เหลือง1 = รหัส 25 (อุบัติเหตุยานยนต์) สีเหลือง ระดับ 1 · ดูนิยามรหัส 1–26 ในกล่องอ้างอิงท้ายหน้า');
+      'อ่านเช่น 25เหลือง1 = รหัส 25 (อุบัติเหตุยานยนต์) สีเหลือง ระดับ 1 · ดูนิยามรหัส 1–26 ในกล่องอ้างอิงท้ายหน้า',
+      'Most frequent code sets (code + triage colour + level) for Basic and Advance, e.g. 25เหลือง1 = code 25 (traffic accident), yellow, level 1');
     if (lf === 'all') {
       const tb = top(new Map([...cg.Basic.unit.values()].map((u) => [u.unit, u.total])), 2);
       const ta = top(new Map([...cg.Advance.unit.values()].map((u) => [u.unit, u.total])), 3);
-      li('หน่วยที่ออก', ['Basic ออกโดย ', { b: tb.map((u) => short(u[0]) + ' ' + fmt(u[1])).join(' · ') || '—' }, ' เคส · Advance ออกโดย ', { b: ta.map((u) => short(u[0]) + ' ' + fmt(u[1])).join(' · ') || '—' }, ' เคส']);
+      li('หน่วยที่ออก', ['Basic ออกโดย ', { b: tb.map((u) => short(u[0]) + ' ' + fmt(u[1])).join(' · ') || '—' }, ' เคส · Advance ออกโดย ', { b: ta.map((u) => short(u[0]) + ' ' + fmt(u[1])).join(' · ') || '—' }, ' เคส'], null,
+        'Units that responded to the most Basic and Advance cases (case counts)');
     } else {
       const tu = top(new Map([...cur.unit.values()].map((u) => [u.unit, u.total])), 3);
-      li('หน่วยที่ออก', ['เฉพาะ ' + G4LONG[lf] + ' ออกโดย ', { b: tu.map((u) => short(u[0]) + ' ' + fmt(u[1])).join(' · ') || '—' }, ' เคส จากทั้งหมด ' + fmt(cur.total) + ' เคส']);
+      li('หน่วยที่ออก', ['เฉพาะ ' + G4LONG[lf] + ' ออกโดย ', { b: tu.map((u) => short(u[0]) + ' ' + fmt(u[1])).join(' · ') || '—' }, ' เคส จากทั้งหมด ' + fmt(cur.total) + ' เคส'], null,
+        'Top responding units for ' + G4LONG[lf] + ' (' + fmt(cur.total) + ' cases)');
     }
     const unk = base.lv['ไม่ระบุ'] || 0, nores = trv(base, 'outcome', 'ไม่มีบันทึกผล');
-    li('ควรตรวจ', ['ไม่ระบุระดับ ', { b: fmt(unk) }, ' เคส (' + share(unk, base.total) + ') · ไม่มีบันทึกผลปฏิบัติงาน ', { b: fmt(nores) }, ' เคส (' + share(nores, base.total) + ') · ไม่มีบันทึกผลการดูแลเบื้องต้น ', { b: fmt(trv(base, 'care', 'ไม่มีบันทึก')) }, ' เคส']);
+    li('ควรตรวจ', ['ไม่ระบุระดับ ', { b: fmt(unk) }, ' เคส (' + share(unk, base.total) + ') · ไม่มีบันทึกผลปฏิบัติงาน ', { b: fmt(nores) }, ' เคส (' + share(nores, base.total) + ') · ไม่มีบันทึกผลการดูแลเบื้องต้น ', { b: fmt(trv(base, 'care', 'ไม่มีบันทึก')) }, ' เคส'], null,
+      'Level not specified ' + fmt(unk) + ' cases · no operation result ' + fmt(nores) + ' · no initial-care outcome ' + fmt(trv(base, 'care', 'ไม่มีบันทึก')));
   }
 
   /* hero */
@@ -324,7 +369,7 @@
       b.setAttribute('aria-pressed', String(lf === g));
       const l = el('span', 'l');
       const sw = el('i', 'zx-sw'); sw.style.background = c[g];
-      l.appendChild(sw); l.appendChild(document.createTextNode(G4LONG[g]));
+      l.appendChild(sw); l.appendChild(document.createTextNode(G4LONG[g])); addEn(l, G4LONG[g]);
       b.appendChild(l);
       b.appendChild(el('span', 'n', fmt(cnt[g])));
       let sub = share(cnt[g], base.total) + ' ของเคส';
@@ -382,7 +427,7 @@
       const th = el('th', lf === g ? 'hl' : null);
       const h = el('div', 'h');
       const sw = el('i', 'zx-sw'); sw.style.background = c[g];
-      h.appendChild(sw); h.appendChild(document.createTextNode(g));
+      h.appendChild(sw); h.appendChild(document.createTextNode(g)); addEn(h, g);
       th.appendChild(h);
       if (g === 'อื่นๆ') th.appendChild(el('small', null, 'CLS · FR · ERB'));
       tr.appendChild(th);
@@ -437,6 +482,7 @@
   function renderCompare() {
     const byZone = zone === 'all';
     $('zx-cmp-h').textContent = byZone ? 'เปรียบเทียบ 11 โซน' : 'เปรียบเทียบเขตใน Zone ' + zone;
+    $('zx-cmp-h').appendChild(el('small', 'en', byZone ? 'Comparison of 11 zones' : 'Comparison of districts in Zone ' + zone));
     $('zx-cmp-note').textContent = (lf === 'all' ? 'ทุกระดับหน่วย' : 'เฉพาะ ' + G4LONG[lf]) + ' · กดแถวเพื่อดูเฉพาะ' + (byZone ? 'โซน' : 'เขต') + 'นั้น · เปอร์เซ็นต์คิดจากเคสในแถวนั้น';
     const heads = [byZone ? 'โซน' : 'เขต', 'เคสรวม', 'สัดส่วนระดับ', 'Basic', 'Advance', 'ML', 'อื่นๆ', 'ไม่ระบุ', 'ผู้สูงอายุ', 'ทำ CPR/AED', 'เสียชีวิต ณ จุดเกิดเหตุ', 'นำส่งห้องฉุกเฉิน', 'ชุดรหัสอันดับ 1'];
     const tr = el('tr');
@@ -512,7 +558,7 @@
       const d = el('div', 's ' + c);
       const l = el('span', 'l');
       const ic = person(shape, color); ic.style.width = '.7rem';
-      l.append(ic, document.createTextNode(name));
+      l.append(ic, document.createTextNode(name)); addEn(l, name);
       d.append(l, el('span', 'v', share(v, T)), el('span', 'n', fmt(v) + ' เคส'));
       st.appendChild(d);
     });
@@ -535,8 +581,8 @@
     ['dead_tx', 'เสียชีวิตขณะนำส่ง', 'var(--o-tx)'],
     ['dead', 'เสียชีวิต ณ จุดเกิดเหตุ', 'var(--o-dead)']
   ];
-  const CPRDONE = ['CPR', 'CPR + AED/DF', 'AED/DF อย่างเดียว'];
-  const CPRNAME = { CPR: 'CPR อย่างเดียว', 'CPR + AED/DF': 'CPR + AED/DF', 'AED/DF อย่างเดียว': 'AED/DF อย่างเดียว' };
+  const CPRDONE = ['CPR', 'AED/DF'];
+  const CPRNAME = { CPR: 'CPR อย่างเดียว', 'AED/DF': 'ใช้ AED/DF (มีหรือไม่มี CPR)' };
   function renderCprOutcome(cur) {
     const T = cur.total;
     const co = (g, o) => trv(cur, 'cprout', g + '|' + o);
@@ -584,6 +630,7 @@
     });
 
     $('zx-dead-h').textContent = 'เสียชีวิต ณ จุดเกิดเหตุ ' + fmt(deadAll) + ' เคส ได้ทำ CPR หรือไม่';
+    $('zx-dead-h').appendChild(el('small', 'en', 'Deaths at scene (' + fmt(deadAll) + ' cases): was CPR performed?'));
     const ds = $('zx-dead');
     ds.replaceChildren();
     const bar = el('div', 'bar');
@@ -904,12 +951,14 @@
     box.appendChild(pairs);
   }
 
+  const CODE_EN = ['Abdominal / back / pelvic / groin pain', 'Allergy / anaphylaxis / stings', 'Animal bites', 'Haemorrhage (non-traumatic)', 'Breathing problems', 'Cardiac arrest', 'Chest pain / cardiac problems', 'Choking / airway obstruction', 'Diabetic problems', 'Environmental emergencies', '(unused)', 'Headache / eye, ear, nose, throat problems', 'Psychiatric / behavioural problems', 'Poisoning / overdose', 'Pregnancy / childbirth / gynaecology', 'Convulsions / seizures', 'Sick person / weakness / chronic paralysis / unknown', 'Acute stroke symptoms (weakness, sensory loss, unable to stand or walk)', 'Unconscious / unresponsive / syncope', 'Paediatric (child / infant)', 'Assault', 'Burns / scalds / chemical / electrocution', 'Drowning / water-related injury', 'Falls / injuries / pain', 'Traffic accident', 'Emerging disease (COVID-19)'];
   function renderCodes() {
     const tb = $('zx-codes').tBodies[0];
     if (tb.rows.length) return;
     [...codeName.entries()].sort((a, b) => +a[0] - +b[0]).forEach(([c, n]) => {
       const tr = el('tr');
-      tr.append(el('td', null, c), el('td', null, n));
+      const td = el('td', null, n); td.appendChild(el('small', 'en', CODE_EN[+c - 1] || ''));
+      tr.append(el('td', null, c), td);
       tb.appendChild(tr);
     });
   }
@@ -1081,7 +1130,7 @@
       b.type = 'button';
       b.setAttribute('aria-pressed', String(mapColor === k));
       const i = el('i'); i.style.background = c;
-      b.append(i, document.createTextNode(label));
+      b.append(i, document.createTextNode(label)); addEn(b, label);
       b.addEventListener('click', () => { mapColor = k; renderMaps(); });
       chips.appendChild(b);
     });
@@ -1163,6 +1212,7 @@
     const base = cohort(zone, sel, 'all');
     const cnt = g4of(base.lv);
     $('zx-title').textContent = (org === 'erawan' ? 'รถศูนย์เอราวัณ · ' : '') + (zone === 'all' ? 'กรุงเทพมหานคร · ภาพรวม 11 โซน' : sel === 'all' ? 'Zone ' + zone + ' · ภาพรวม ' + (zoneDists.get(zone) || []).length + ' เขต' : 'Zone ' + zone + ' · เขต' + sel);
+    $('zx-title').appendChild(el('small', 'en', (org === 'erawan' ? 'Erawan Center ambulances · ' : '') + (zone === 'all' ? 'Bangkok · overview of 11 zones' : sel === 'all' ? 'Zone ' + zone + ' · overview of ' + (zoneDists.get(zone) || []).length + ' districts' : 'Zone ' + zone + ' · ' + sel + ' district')));
     $('zx-sub').textContent = 'Basic ' + fmt(cnt.Basic) + ' · Advance ' + fmt(cnt.Advance) + ' · ML ' + fmt(cnt.ML) + ' · อื่นๆ ' + fmt(cnt['อื่นๆ']) + ' · ไม่ระบุ ' + fmt(cnt['ไม่ระบุ']) + ' จากทั้งหมด ' + fmt(base.total) + ' เคส' + (lf === 'all' ? '' : ' · กำลังดูเฉพาะ ' + G4LONG[lf]);
     renderSide();
     renderSummary();

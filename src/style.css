@@ -335,3 +335,18 @@ button.it { cursor: pointer; }
 .zx-mapsrc { margin-top: -.4rem; }
 .zx-map .leaflet-container { font: inherit; }
 .zx-map .leaflet-tooltip { font-size: var(--cds-font-size-caption); }
+
+/* English descriptions under Thai labels */
+.zx .en { display: block; font-family: var(--font-anthropic-sans); font-size: .78em; font-weight: 400; line-height: 1.3; letter-spacing: 0; color: var(--color-fg-muted); text-transform: none; }
+.zx h1 .en { margin-top: .5rem; font-size: .42em; }
+.zx h2 .en { margin-top: .15rem; font-size: .62em; }
+.zx summary .en { display: inline; margin-left: .4rem; }
+.zx .zx-side .en, .zx .zx-t1 .en { color: #9dbdaf; }
+.zx .zx-sum .v .en { margin-top: .35rem; font-size: .82em; }
+.zx .zx-legend .en, .zx .zx-chips .en, .zx .zx-sexstat .en, .zx .zt .en, .zx .zx-role .en { display: inline; margin-left: .3em; }
+.zx .zx-tile .l { flex-wrap: wrap; }
+.zx .zx-tile .l .en { flex-basis: 100%; margin: -.35rem 0 0 1.15rem; }
+.zx .zx-note .en { margin-top: .2rem; }
+.zx .zx-row .nm .en { display: block; overflow: hidden; text-overflow: ellipsis; font-size: .72rem; }
+.zx .zx-role .en { margin-left: 0; font-size: 1em; color: inherit; }
+.zx .zx-c3 .zx-role .en, .zx .zx-c3 .zx-pieleg .en, .zx .zx-tbl.units tbody .en { display: none; }

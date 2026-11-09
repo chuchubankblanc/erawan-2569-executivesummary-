@@ -1,12 +1,12 @@
 <div class="zx" id="zx">
   <aside class="zx-side" aria-label="เลือกโซน เขต และระดับหน่วย">
-    <div class="zx-brand">การออกเหตุรายโซน<small>ศูนย์เอราวัณ · กรุงเทพมหานคร 11 โซน</small></div>
+    <div class="zx-brand">การออกเหตุรายโซน<small>ศูนย์เอราวัณ · กรุงเทพมหานคร 11 โซน<br>EMS responses by zone · Erawan Center · 11 Bangkok zones</small></div>
     <div>
-      <p class="zx-lab">หน่วยที่ออก</p>
+      <p class="zx-lab">หน่วยที่ออก · Responding unit</p>
       <div class="zx-list" id="zx-org" data-source="cases units"></div>
     </div>
     <div>
-      <p class="zx-lab">โซน</p>
+      <p class="zx-lab">โซน · Zone</p>
       <div class="zx-zonesel" id="zx-zones" data-source="cases"></div>
     </div>
     <div id="zx-dist-wrap">
@@ -14,7 +14,7 @@
       <div class="zx-list wrapx" id="zx-dists" data-source="cases zones"></div>
     </div>
     <div>
-      <p class="zx-lab">ระดับหน่วยที่ออก</p>
+      <p class="zx-lab">ระดับหน่วยที่ออก · Unit level</p>
       <div class="zx-list wrapx" id="zx-lvls" data-source="cases"></div>
     </div>
     <div class="zx-foot" id="zx-foot" data-source="cases"></div>
@@ -23,7 +23,7 @@
   <main class="zx-main">
     <header class="zx-report">
       <img class="zx-logo" src="{{LOGO}}" alt="ตราศูนย์บริการการแพทย์ฉุกเฉินกรุงเทพมหานคร (ศูนย์เอราวัณ)" width="104" height="111">
-      <h1>รายงาน Executive Summary การนำส่งผู้ป่วยโดยระบบบริการการแพทย์ฉุกเฉิน ศูนย์เอราวัณ 1669<span>ประจำปีงบประมาณ 2569 (ตุลาคม 2568 - กันยายน 2569)</span></h1>
+      <h1>รายงาน Executive Summary การนำส่งผู้ป่วยโดยระบบบริการการแพทย์ฉุกเฉิน ศูนย์เอราวัณ 1669<span>ประจำปีงบประมาณ 2569 (ตุลาคม 2568 - กันยายน 2569)</span><small class="en">Executive Summary of patient transport by the Emergency Medical Services system, Erawan Center 1669 (Bangkok) · Fiscal year 2026 (October 2025 – September 2026)</small></h1>
       <p id="zx-range" data-source="cases">—</p>
     </header>
     <header class="zx-head">
@@ -33,8 +33,8 @@
 
     <div class="zx-grid">
       <section class="zx-box zx-t1 zx-c7" id="zx-summary-box" data-source="cases traits units" aria-labelledby="zx-sum-h">
-        <span class="zx-role">สรุปผู้บริหาร</span>
-        <h2 id="zx-sum-h">ภาพรวมสำหรับผู้บริหาร</h2>
+        <span class="zx-role">สรุปผู้บริหาร<span class="en"> · Executive summary</span></span>
+        <h2 id="zx-sum-h">ภาพรวมสำหรับผู้บริหาร<small class="en">Overview for executives</small></h2>
         <ul class="zx-sum" id="zx-sum"></ul>
       </section>
 
@@ -43,22 +43,22 @@
         <div class="zx-sharebox zx-piebox" id="zx-pie-box" data-source="cases">
           <div class="zx-pie" id="zx-pie" role="img" aria-label="สัดส่วนเคสแยกตามระดับหน่วยที่จัด"></div>
           <div class="zx-pieleg" id="zx-pie-leg"></div>
-          <p class="zx-note">สัดส่วนตามระดับหน่วยที่จัด · กดชิ้นหรือรายการเพื่อดูเฉพาะกลุ่มนั้น · 1 เลขปฏิบัติการ = 1 เคส</p>
+          <p class="zx-note">สัดส่วนตามระดับหน่วยที่จัด · กดชิ้นหรือรายการเพื่อดูเฉพาะกลุ่มนั้น · 1 เลขปฏิบัติการ = 1 เคส <span class="en">Share by assigned unit level · click a slice to filter · 1 operation number = 1 case</span></p>
         </div>
       </div>
     </div>
 
-    <p class="zx-sec">เทียบระดับหน่วยและเทียบพื้นที่ <small>benchmark</small></p>
+    <p class="zx-sec">เทียบระดับหน่วยและเทียบพื้นที่ <small>Benchmark by unit level and area</small></p>
     <div class="zx-grid">
       <section class="zx-box zx-t2 zx-c12" id="zx-bm-box" data-source="cases traits" aria-labelledby="zx-bm-h">
-        <span class="zx-role">ตัวชี้วัดหลัก</span>
-        <h2 id="zx-bm-h">เทียบ Basic · Advance · ML · อื่นๆ · ไม่ระบุ</h2>
+        <span class="zx-role">ตัวชี้วัดหลัก<span class="en"> · Key indicator</span></span>
+        <h2 id="zx-bm-h">เทียบ Basic · Advance · ML · อื่นๆ · ไม่ระบุ<small class="en">Benchmark by unit level: Basic · Advance · ML · Other · Not specified</small></h2>
         <p class="zx-note" id="zx-bm-note"></p>
         <div class="zx-tbl zx-bm"><table id="zx-bm"><thead></thead><tbody></tbody></table></div>
       </section>
 
       <section class="zx-box zx-t2 zx-c12" id="zx-cmp-box" data-source="cases traits" aria-labelledby="zx-cmp-h">
-        <span class="zx-role">ตัวชี้วัดหลัก</span>
+        <span class="zx-role">ตัวชี้วัดหลัก<span class="en"> · Key indicator</span></span>
         <h2 id="zx-cmp-h">เปรียบเทียบ</h2>
         <p class="zx-note" id="zx-cmp-note"></p>
         <div class="zx-legend" id="zx-leg-cmp"></div>
@@ -66,13 +66,13 @@
       </section>
     </div>
 
-    <p class="zx-sec">แผนที่การออกเหตุ <small>ระดับเขต · พื้นที่เกิดเหตุจากคอลัมน์ อำเภอ และ ตำบล</small></p>
+    <p class="zx-sec">แผนที่การออกเหตุ <small>ระดับเขต · พื้นที่เกิดเหตุจากคอลัมน์ อำเภอ และ ตำบล · Response maps by district</small></p>
     <div class="zx-grid">
       <section class="zx-box zx-t2 zx-c6" id="zx-mapu-box" data-source="unitmap units geo zones" aria-labelledby="zx-mapu-h">
-        <span class="zx-role">แผนที่</span>
-        <h2 id="zx-mapu-h">หน่วยปฏิบัติการนี้ออกเหตุไปที่ไหน</h2>
+        <span class="zx-role">แผนที่<span class="en"> · Map</span></span>
+        <h2 id="zx-mapu-h">หน่วยปฏิบัติการนี้ออกเหตุไปที่ไหน<small class="en">Where did this unit respond?</small></h2>
         <div class="zx-tools">
-          <label class="zx-sel"><span>หน่วย</span><select id="zx-mu" aria-label="เลือกหน่วยปฏิบัติการ"></select></label>
+          <label class="zx-sel"><span>หน่วย · Unit</span><select id="zx-mu" aria-label="เลือกหน่วยปฏิบัติการ"></select></label>
         </div>
         <p class="zx-note" id="zx-mu-sum"></p>
         <div class="zx-map" id="zx-mapu" role="img" aria-label="แผนที่จำนวนเคสของหน่วยที่เลือก แยกตามเขตที่เกิดเหตุ"></div>
@@ -80,8 +80,8 @@
         <div class="zx-mdet" id="zx-mapu-det"></div>
       </section>
       <section class="zx-box zx-t2 zx-c6" id="zx-mapc-box" data-source="colormap geo zones" aria-labelledby="zx-mapc-h">
-        <span class="zx-role">แผนที่</span>
-        <h2 id="zx-mapc-h">ความหนาแน่นของการแจ้งเหตุ ตามรหัสสี</h2>
+        <span class="zx-role">แผนที่<span class="en"> · Map</span></span>
+        <h2 id="zx-mapc-h">ความหนาแน่นของการแจ้งเหตุ ตามรหัสสี<small class="en">Incident density by triage colour</small></h2>
         <div class="zx-tools">
           <div class="zx-chips" id="zx-mc" role="group" aria-label="เลือกรหัสสี"></div>
           <div class="zx-chips" id="zx-mm" role="group" aria-label="เลือกหน่วยวัด"></div>
@@ -94,30 +94,30 @@
       <p class="zx-note zx-c12 zx-mapsrc" id="zx-mapsrc">ขอบเขต 50 เขต: OpenGISData-Thailand (CC BY 4.0) · กดที่เขตบนแผนที่เพื่อดูรายแขวง · สีเข้ม = เคสมาก</p>
     </div>
 
-    <p class="zx-sec">ผู้ป่วยและการนำส่ง <small>อายุ เพศ CPR ผลการดูแลเบื้องต้น โรงพยาบาลปลายทาง</small></p>
+    <p class="zx-sec">ผู้ป่วยและการนำส่ง <small>อายุ เพศ CPR ผลการดูแลเบื้องต้น โรงพยาบาลปลายทาง · Patients and transport: age, sex, CPR, outcome, destination hospital</small></p>
     <div class="zx-grid">
       <section class="zx-box zx-t2 zx-c3" id="zx-age-box" data-source="traits" aria-labelledby="zx-age-h">
-        <span class="zx-role">ตัวชี้วัดหลัก</span>
-        <h2 id="zx-age-h">กลุ่มอายุผู้ป่วย</h2>
+        <span class="zx-role">ตัวชี้วัดหลัก<span class="en"> · Key indicator</span></span>
+        <h2 id="zx-age-h">กลุ่มอายุผู้ป่วย<small class="en">Patient age groups</small></h2>
         <div class="zx-donutrow">
           <div class="zx-pie sm" id="zx-age" role="img" aria-label="สัดส่วนกลุ่มอายุผู้ป่วย"></div>
           <div class="zx-pieleg" id="zx-age-leg"></div>
         </div>
-        <p class="zx-note">เด็ก 0–14 ปี · ผู้ใหญ่ 15–59 ปี · ผู้สูงอายุ 60 ปีขึ้นไป · อายุ 0 หรือว่าง = ไม่ระบุ</p>
+        <p class="zx-note">เด็ก 0–14 ปี · ผู้ใหญ่ 15–59 ปี · ผู้สูงอายุ 60 ปีขึ้นไป · อายุ 0 หรือว่าง = ไม่ระบุ <span class="en">Children 0–14 · adults 15–59 · elderly 60+ · age 0 or blank = not specified</span></p>
       </section>
       <section class="zx-box zx-t2 zx-c3" id="zx-sex-box" data-source="traits" aria-labelledby="zx-sex-h">
-        <span class="zx-role">ตัวชี้วัดหลัก</span>
-        <h2 id="zx-sex-h">เพศผู้ป่วย</h2>
+        <span class="zx-role">ตัวชี้วัดหลัก<span class="en"> · Key indicator</span></span>
+        <h2 id="zx-sex-h">เพศผู้ป่วย<small class="en">Patient sex</small></h2>
         <div class="zx-sexstat" id="zx-sexstat"></div>
         <div class="zx-picto" id="zx-sex" role="img" aria-label="สัดส่วนเพศผู้ป่วย 1 รูปคนเท่ากับ 5% ของเคส"></div>
-        <p class="zx-note">1 รูปคน = 5% ของเคส · ค่า 0 หรือว่างในไฟล์ นับเป็น “ไม่ระบุ”</p>
+        <p class="zx-note">1 รูปคน = 5% ของเคส · ค่า 0 หรือว่างในไฟล์ นับเป็น “ไม่ระบุ” <span class="en">1 figure = 5% of cases · 0 or blank = not specified</span></p>
       </section>
       <section class="zx-box zx-t2 zx-c6 zx-cprbox" id="zx-cpr-box" data-source="traits" aria-labelledby="zx-cpr-h">
-        <span class="zx-role">ตัวชี้วัดหลัก</span>
-        <h2 id="zx-cpr-h">CPR และการเสียชีวิต ณ จุดเกิดเหตุ</h2>
+        <span class="zx-role">ตัวชี้วัดหลัก<span class="en"> · Key indicator</span></span>
+        <h2 id="zx-cpr-h">CPR และการเสียชีวิต ณ จุดเกิดเหตุ<small class="en">CPR and death at scene</small></h2>
         <div class="zx-cprkpi" id="zx-cprkpi"></div>
         <div>
-          <p class="zx-lab2">ผลลัพธ์หลังทำ CPR แยกตามวิธี</p>
+          <p class="zx-lab2">ผลลัพธ์หลังทำ CPR แยกตามวิธี<small class="en">Outcome after CPR by method</small></p>
           <div class="zx-legend" id="zx-cpr-leg"></div>
           <div class="zx-outrows" id="zx-cpr" role="img" aria-label="ผลลัพธ์ของผู้ป่วยที่ได้รับ CPR หรือ AED/DF แยกตามวิธี"></div>
         </div>
@@ -128,137 +128,137 @@
         <p class="zx-note" id="zx-cpr-note"></p>
       </section>
       <section class="zx-box zx-t2 zx-c12" id="zx-hosp-box" data-source="hospstats traits" aria-labelledby="zx-hosp-h">
-        <span class="zx-role">ตัวชี้วัดหลัก</span>
-        <h2 id="zx-hosp-h">โรงพยาบาลปลายทาง (นำส่งห้องฉุกเฉิน)</h2>
+        <span class="zx-role">ตัวชี้วัดหลัก<span class="en"> · Key indicator</span></span>
+        <h2 id="zx-hosp-h">โรงพยาบาลปลายทาง (นำส่งห้องฉุกเฉิน)<small class="en">Destination hospitals (transported to ER)</small></h2>
         <div class="zx-cmpwrap" id="zx-hcmp"></div>
         <div class="zx-tools">
-          <input id="zx-hq" type="search" placeholder="ค้นหาชื่อโรงพยาบาล" aria-label="ค้นหาชื่อโรงพยาบาล">
+          <input id="zx-hq" type="search" placeholder="ค้นหาโรงพยาบาล · Search" aria-label="ค้นหาชื่อโรงพยาบาล">
           <span class="zx-note" id="zx-hosp-note"></span>
         </div>
         <div class="zx-tbl tall hosp"><table id="zx-hosp"><thead></thead><tbody></tbody></table></div>
       </section>
     </div>
 
-    <p class="zx-sec">ลักษณะของเหตุ <small>ชุดรหัสอาการ แขวง และเวลา</small></p>
+    <p class="zx-sec">ลักษณะของเหตุ <small>ชุดรหัสอาการ แขวง และเวลา · Incident characteristics: symptom codes, subdistrict, time</small></p>
     <div class="zx-grid">
       <section class="zx-box zx-t3 zx-tb zx-c6" id="zx-combo-box" data-source="traits" aria-labelledby="zx-combo-h">
-        <span class="zx-role">บริบท</span>
-        <h2 id="zx-combo-h">ชุดรหัสอาการ (รหัส-สี-ระดับ)</h2>
+        <span class="zx-role">บริบท<span class="en"> · Context</span></span>
+        <h2 id="zx-combo-h">ชุดรหัสอาการ (รหัส-สี-ระดับ)<small class="en">Symptom code sets (code-colour-level)</small></h2>
         <p class="zx-note" id="zx-combo-note"></p>
         <div class="zx-rows wide" id="zx-combo"></div>
       </section>
       <section class="zx-box zx-t3 zx-tr zx-c6" id="zx-lvc-box" data-source="traits" aria-labelledby="zx-lvc-h">
-        <span class="zx-role">บริบท</span>
-        <h2 id="zx-lvc-h">ชุดรหัสอาการ เทียบตามระดับหน่วย</h2>
+        <span class="zx-role">บริบท<span class="en"> · Context</span></span>
+        <h2 id="zx-lvc-h">ชุดรหัสอาการ เทียบตามระดับหน่วย<small class="en">Symptom code sets by unit level</small></h2>
         <p class="zx-note" id="zx-lvc-note"></p>
         <div class="zx-4" id="zx-lvc"></div>
       </section>
       <section class="zx-box zx-t3 zx-c4" id="zx-tam-box" data-source="traits" aria-labelledby="zx-tam-h">
-        <span class="zx-role">บริบท</span>
-        <h2 id="zx-tam-h">แขวงที่เกิดเหตุ</h2>
-        <p class="zx-note">10 แขวงแรก</p>
+        <span class="zx-role">บริบท<span class="en"> · Context</span></span>
+        <h2 id="zx-tam-h">แขวงที่เกิดเหตุ<small class="en">Subdistricts of incidents</small></h2>
+        <p class="zx-note">10 แขวงแรก <span class="en">Top 10 subdistricts</span></p>
         <div class="zx-rows" id="zx-tam"></div>
       </section>
       <section class="zx-box zx-t3 zx-tg zx-c5" id="zx-hour-box" data-source="traits" aria-labelledby="zx-hour-h">
-        <span class="zx-role">บริบท</span>
-        <h2 id="zx-hour-h">ช่วงเวลาของวัน (ชั่วโมงที่รับแจ้ง)</h2>
+        <span class="zx-role">บริบท<span class="en"> · Context</span></span>
+        <h2 id="zx-hour-h">ช่วงเวลาของวัน (ชั่วโมงที่รับแจ้ง)<small class="en">Time of day (hour of call)</small></h2>
         <div class="zx-chart" id="zx-hour"></div>
       </section>
       <section class="zx-box zx-t3 zx-ts zx-c3" id="zx-dow-box" data-source="traits" aria-labelledby="zx-dow-h">
-        <span class="zx-role">บริบท</span>
-        <h2 id="zx-dow-h">วันในสัปดาห์</h2>
+        <span class="zx-role">บริบท<span class="en"> · Context</span></span>
+        <h2 id="zx-dow-h">วันในสัปดาห์<small class="en">Day of week</small></h2>
         <div class="zx-rows" id="zx-dow"></div>
       </section>
     </div>
 
-    <p class="zx-sec">ใครออกปฏิบัติการ <small>หน่วย กลุ่มหน่วย และเดือน</small></p>
+    <p class="zx-sec">ใครออกปฏิบัติการ <small>หน่วย กลุ่มหน่วย และเดือน · Who responded: units, unit groups, months</small></p>
     <div class="zx-grid">
       <section class="zx-box zx-t2 zx-c7" id="zx-units-box" data-source="cases" aria-labelledby="zx-units-h">
-        <span class="zx-role">ตัวชี้วัดหลัก</span>
-        <h2 id="zx-units-h">หน่วยที่ออกมากที่สุด</h2>
-        <p class="zx-note">12 หน่วยแรก · เอราวัณแยกเป็นรายจุดจอด</p>
+        <span class="zx-role">ตัวชี้วัดหลัก<span class="en"> · Key indicator</span></span>
+        <h2 id="zx-units-h">หน่วยที่ออกมากที่สุด<small class="en">Units with the most responses</small></h2>
+        <p class="zx-note">12 หน่วยแรก · เอราวัณแยกเป็นรายจุดจอด <span class="en">Top 12 units · Erawan shown by standby point</span></p>
         <div class="zx-legend" id="zx-leg1"></div>
         <div class="zx-rows" id="zx-units"></div>
       </section>
       <div class="zx-c5" style="display:flex;flex-direction:column;gap:1rem;min-width:0">
         <section class="zx-box zx-t3 zx-tg" id="zx-grp-box" data-source="cases units" aria-labelledby="zx-grp-h" style="flex:1">
-          <span class="zx-role">บริบท</span>
-          <h2 id="zx-grp-h">กลุ่มหน่วยที่ออก</h2>
-          <p class="zx-note">จัดกลุ่มตามชื่อหน่วย: ศูนย์เอราวัณ · โรงพยาบาล · มูลนิธิ/กู้ชีพ</p>
+          <span class="zx-role">บริบท<span class="en"> · Context</span></span>
+          <h2 id="zx-grp-h">กลุ่มหน่วยที่ออก<small class="en">Responding unit groups</small></h2>
+          <p class="zx-note">จัดกลุ่มตามชื่อหน่วย: ศูนย์เอราวัณ · โรงพยาบาล · มูลนิธิ/กู้ชีพ <span class="en">Grouped by unit name: Erawan Center · hospitals · foundations/rescue units</span></p>
           <div class="zx-rows" id="zx-groups"></div>
         </section>
         <section class="zx-box zx-t3 zx-ts" id="zx-out-box" data-source="traits" aria-labelledby="zx-out-h" style="flex:1">
-          <span class="zx-role">บริบท</span>
-          <h2 id="zx-out-h">ผลปฏิบัติงานที่บันทึก</h2>
-          <p class="zx-note">ค่า 0 หรือว่างในไฟล์ นับเป็น “ไม่มีบันทึกผล”</p>
+          <span class="zx-role">บริบท<span class="en"> · Context</span></span>
+          <h2 id="zx-out-h">ผลปฏิบัติงานที่บันทึก<small class="en">Recorded operation results</small></h2>
+          <p class="zx-note">ค่า 0 หรือว่างในไฟล์ นับเป็น “ไม่มีบันทึกผล” <span class="en">0 or blank = no result recorded</span></p>
           <div class="zx-rows" id="zx-outs"></div>
         </section>
       </div>
       <section class="zx-box zx-t3 zx-c12" id="zx-month-box" data-source="cases" aria-labelledby="zx-month-h">
-        <span class="zx-role">บริบท</span>
-        <h2 id="zx-month-h">จำนวนเคสรายเดือน</h2>
+        <span class="zx-role">บริบท<span class="en"> · Context</span></span>
+        <h2 id="zx-month-h">จำนวนเคสรายเดือน<small class="en">Monthly case volume</small></h2>
         <div class="zx-legend" id="zx-leg3"></div>
         <div class="zx-chart" id="zx-month"></div>
       </section>
       <section class="zx-box zx-t2 zx-c12" id="zx-tbl-box" data-source="cases units unitstats" aria-labelledby="zx-tbl-h">
-        <span class="zx-role">ตัวชี้วัดหลัก</span>
-        <h2 id="zx-tbl-h">รายชื่อหน่วยที่ออกปฏิบัติการทั้งหมด</h2>
+        <span class="zx-role">ตัวชี้วัดหลัก<span class="en"> · Key indicator</span></span>
+        <h2 id="zx-tbl-h">รายชื่อหน่วยที่ออกปฏิบัติการทั้งหมด<small class="en">All responding units</small></h2>
         <div class="zx-cmpwrap" id="zx-ucmp"></div>
         <div class="zx-tools">
-          <input id="zx-q" type="search" placeholder="ค้นหาชื่อหน่วย" aria-label="ค้นหาชื่อหน่วย">
+          <input id="zx-q" type="search" placeholder="ค้นหาชื่อหน่วย · Search unit" aria-label="ค้นหาชื่อหน่วย">
           <span class="zx-note" id="zx-tbl-note"></span>
         </div>
         <div class="zx-tbl tall units"><table id="zx-table"><thead></thead><tbody></tbody></table></div>
       </section>
 
       <details class="zx-box zx-t4 zx-c4" id="zx-flow-box" data-source="screening">
-        <summary>ที่มาข้อมูลและการคัดเคส</summary>
-        <span class="zx-role">อ้างอิง</span>
+        <summary>ที่มาข้อมูลและการคัดเคส<small class="en">Data source and case selection</small></summary>
+        <span class="zx-role">อ้างอิง<span class="en"> · Reference</span></span>
         <div class="zx-body">
-          <p>ไฟล์ Data การออกเหตุ ศูนย์เอราวัณ ปีงบประมาณ 2569 (ฉบับเพิ่มอายุ เพศ CPR) แบ่งโซนตามเขตที่เกิดเหตุ (คอลัมน์ อำเภอ) ตามตาราง 50 เขต → 11 โซน ส่วนเขตจตุจักร บางกอกใหญ่ บางซื่อ บางบอน และวังทองหลาง แบ่งตามแขวง (คอลัมน์ ตำบล)</p>
+          <p>ไฟล์ Data การออกเหตุ ศูนย์เอราวัณ ปีงบประมาณ 2569 (ฉบับเพิ่มอายุ เพศ CPR) แบ่งโซนตามเขตที่เกิดเหตุ (คอลัมน์ อำเภอ) ตามตาราง 50 เขต → 11 โซน ส่วนเขตจตุจักร บางกอกใหญ่ บางซื่อ บางบอน และวังทองหลาง แบ่งตามแขวง (คอลัมน์ ตำบล) <span class="en">Source: Erawan Center operations data, FY2026 (with age, sex and CPR). Cases are assigned to 11 zones by incident district; five districts that span two zones are split by subdistrict.</span></p>
           <table id="zx-flow"><tbody></tbody></table>
         </div>
       </details>
 
       <details class="zx-box zx-t4 zx-c4" id="zx-codes-box" data-source="codes">
-        <summary>นิยามรหัสอาการ 1–26</summary>
-        <span class="zx-role">อ้างอิง</span>
+        <summary>นิยามรหัสอาการ 1–26<small class="en">Symptom code definitions 1–26</small></summary>
+        <span class="zx-role">อ้างอิง<span class="en"> · Reference</span></span>
         <div class="zx-body">
-          <p>ชุดรหัสอาการ = รหัส (คอลัมน์ L) + สี (M) + ระดับ (N) เช่น 25เหลือง1 = รหัส 25 อุบัติเหตุยานยนต์ สีเหลือง ระดับ 1</p>
+          <p>ชุดรหัสอาการ = รหัส (คอลัมน์ L) + สี (M) + ระดับ (N) เช่น 25เหลือง1 = รหัส 25 อุบัติเหตุยานยนต์ สีเหลือง ระดับ 1 <span class="en">Code set = symptom code (col. L) + triage colour (M) + level (N), e.g. 25เหลือง1 = code 25 traffic accident, yellow, level 1.</span></p>
           <table id="zx-codes"><tbody></tbody></table>
         </div>
       </details>
 
       <details class="zx-box zx-t4 zx-c4">
-        <summary>นิยามตัวชี้วัด</summary>
-        <span class="zx-role">อ้างอิง</span>
+        <summary>นิยามตัวชี้วัด<small class="en">Indicator definitions</small></summary>
+        <span class="zx-role">อ้างอิง<span class="en"> · Reference</span></span>
         <div class="zx-body">
           <dl style="margin:0">
-            <dt>Basic / Advance</dt><dd>คอลัมน์ จัดหน่วยบริการระดับ = BLS / ALS</dd>
-            <dt>ML</dt><dd>คอลัมน์ จัดหน่วยบริการระดับ = ML แยกเป็นกลุ่มของตัวเอง</dd>
-            <dt>อื่นๆ</dt><dd>CLS, FR และ ERB รวมกัน แสดงรายตัวในตารางหน่วย</dd>
-            <dt>ไม่ระบุ</dt><dd>เคสที่คอลัมน์ระดับหน่วยว่าง</dd>
-            <dt>ชุดรหัสอาการ</dt><dd>รวมคอลัมน์ L รหัส + M สี + N ระดับ เป็นชุดเดียว เช่น 25แดง2 = รหัส 25 (อุบัติเหตุยานยนต์) สีแดง ระดับ 2 ถ้าขาดตัวใดตัวหนึ่งนับเป็น “ไม่ระบุ” ชื่ออาการดูในกล่อง “นิยามรหัสอาการ 1–26”</dd>
-            <dt>กลุ่มอายุ (คอลัมน์ Q)</dt><dd>เด็ก 0–14 ปี · ผู้ใหญ่ 15–59 ปี · ผู้สูงอายุ 60 ปีขึ้นไป · อายุ 0 หรือว่าง = ไม่ระบุ</dd>
-            <dt>เพศ (คอลัมน์ R)</dt><dd>ชาย / หญิง ตามที่บันทึก ค่า 0 หรือว่าง = ไม่ระบุ</dd>
-            <dt>การทำ CPR (คอลัมน์ S)</dt><dd>Yes = CPR · Yes,AED/DF = CPR + AED/DF · AED/DF = AED/DF อย่างเดียว · No = ไม่ได้ทำ</dd>
-            <dt>CPR × ผลลัพธ์ (คอลัมน์ S × T)</dt><dd>รอดชีวิต = ผลการดูแลเบื้องต้นไม่ได้ลงว่าเสียชีวิต (รวมช่องว่าง) · เสียชีวิตขณะนำส่งแยกแสดง · “ไม่ได้ทำ CPR” = ช่อง CPR เป็น No</dd>
-            <dt>เสียชีวิต ณ จุดเกิดเหตุ (คอลัมน์ T)</dt><dd>เคสที่ผลการดูแลรักษาเบื้องต้นบันทึกว่า “เสียชีวิต ณ จุดเกิดเหตุ” ร้อยละคิดจากเคสทั้งหมดในพื้นที่ที่เลือก (ไม่รวม “เสียชีวิตขณะนำส่ง”)</dd>
-            <dt>โรงพยาบาลปลายทาง (คอลัมน์ U)</dt><dd>ชื่อห้องฉุกเฉินที่นำส่ง ค่า 0 หรือว่าง = ไม่ได้นำส่ง / ไม่มีบันทึก</dd>
-            <dt>เขต</dt><dd>เขตที่เกิดเหตุ ไม่ใช่เขตที่ตั้งของหน่วย</dd>
+            <dt>Basic / Advance</dt><dd>คอลัมน์ จัดหน่วยบริการระดับ = BLS / ALS <span class="en">Assigned service level = BLS / ALS</span></dd>
+            <dt>ML</dt><dd>คอลัมน์ จัดหน่วยบริการระดับ = ML แยกเป็นกลุ่มของตัวเอง <span class="en">Assigned level = ML (Motorlance), shown as its own group</span></dd>
+            <dt>อื่นๆ</dt><dd>CLS, FR และ ERB รวมกัน แสดงรายตัวในตารางหน่วย <span class="en">CLS, FR and ERB combined; shown separately in the unit table</span></dd>
+            <dt>ไม่ระบุ</dt><dd>เคสที่คอลัมน์ระดับหน่วยว่าง <span class="en">Unit level is blank</span></dd>
+            <dt>ชุดรหัสอาการ</dt><dd>รวมคอลัมน์ L รหัส + M สี + N ระดับ เป็นชุดเดียว เช่น 25แดง2 = รหัส 25 (อุบัติเหตุยานยนต์) สีแดง ระดับ 2 ถ้าขาดตัวใดตัวหนึ่งนับเป็น “ไม่ระบุ” ชื่ออาการดูในกล่อง “นิยามรหัสอาการ 1–26” <span class="en">Code + colour + level combined, e.g. 25แดง2 = code 25 (traffic accident), red, level 2; missing any part = not specified</span></dd>
+            <dt>กลุ่มอายุ (คอลัมน์ Q)</dt><dd>เด็ก 0–14 ปี · ผู้ใหญ่ 15–59 ปี · ผู้สูงอายุ 60 ปีขึ้นไป · อายุ 0 หรือว่าง = ไม่ระบุ <span class="en">Children 0–14 · adults 15–59 · elderly 60+ · age 0 or blank = not specified</span></dd>
+            <dt>เพศ (คอลัมน์ R)</dt><dd>ชาย / หญิง ตามที่บันทึก ค่า 0 หรือว่าง = ไม่ระบุ <span class="en">Male / female as recorded; 0 or blank = not specified</span></dd>
+            <dt>การทำ CPR (คอลัมน์ S)</dt><dd>Yes = CPR อย่างเดียว · Yes,AED/DF และ AED/DF = ใช้ AED/DF (มีหรือไม่มี CPR) · No = ไม่ได้ทำ <span class="en">Yes = CPR only · "Yes,AED/DF" and "AED/DF" = AED/DF used (with or without CPR) · No = not performed</span></dd>
+            <dt>CPR × ผลลัพธ์ (คอลัมน์ S × T)</dt><dd>รอดชีวิต = ผลการดูแลเบื้องต้นไม่ได้ลงว่าเสียชีวิต (รวมช่องว่าง) · เสียชีวิตขณะนำส่งแยกแสดง · “ไม่ได้ทำ CPR” = ช่อง CPR เป็น No <span class="en">Survived = initial-care outcome not recorded as death (blank included); deaths during transport shown separately</span></dd>
+            <dt>เสียชีวิต ณ จุดเกิดเหตุ (คอลัมน์ T)</dt><dd>เคสที่ผลการดูแลรักษาเบื้องต้นบันทึกว่า “เสียชีวิต ณ จุดเกิดเหตุ” ร้อยละคิดจากเคสทั้งหมดในพื้นที่ที่เลือก (ไม่รวม “เสียชีวิตขณะนำส่ง”) <span class="en">Initial-care outcome = "death at scene"; % of all cases in the selected area (excludes deaths during transport)</span></dd>
+            <dt>โรงพยาบาลปลายทาง (คอลัมน์ U)</dt><dd>ชื่อห้องฉุกเฉินที่นำส่ง ค่า 0 หรือว่าง = ไม่ได้นำส่ง / ไม่มีบันทึก <span class="en">Receiving ER; 0 or blank = not transported / not recorded</span></dd>
+            <dt>เขต</dt><dd>เขตที่เกิดเหตุ ไม่ใช่เขตที่ตั้งของหน่วย <span class="en">District where the incident occurred, not where the unit is based</span></dd>
           </dl>
         </div>
       </details>
 
       <details class="zx-box zx-t4 zx-c4">
-        <summary>ข้อควรระวังของข้อมูล</summary>
-        <span class="zx-role">อ้างอิง</span>
+        <summary>ข้อควรระวังของข้อมูล<small class="en">Data caveats</small></summary>
+        <span class="zx-role">อ้างอิง<span class="en"> · Reference</span></span>
         <div class="zx-body">
-          <p>อายุและเพศมีค่า 0 หรือว่างจำนวนหนึ่ง ซึ่งนับเป็น “ไม่ระบุ” สัดส่วนกลุ่มอายุและเพศจึงคิดจากเคสทั้งหมด รวมกลุ่มไม่ระบุ</p>
-          <p>“ไม่ได้นำส่ง / ไม่มีบันทึก” รวมทั้งเคสที่ไม่ได้นำส่งจริงและเคสที่ไม่ได้กรอกชื่อโรงพยาบาล แยกจากกันไม่ได้ในไฟล์นี้</p>
-          <p>เขตจตุจักร บางกอกใหญ่ บางซื่อ บางบอน วังทองหลาง อยู่สองโซน แต่ละโซนนับเฉพาะแขวงของตัวเอง</p>
-          <p>กลุ่มหน่วย (เอราวัณ / โรงพยาบาล / มูลนิธิและกู้ชีพ) จัดจากชื่อหน่วย ไม่มีคอลัมน์นี้ในไฟล์</p>
-          <p>ชื่ออาการของรหัส 1–26 มาจากรายการรหัสที่ศูนย์เอราวัณให้มา ไฟล์ไม่มีชื่อหรือเลขประจำตัวผู้ป่วย</p>
+          <p>อายุและเพศมีค่า 0 หรือว่างจำนวนหนึ่ง ซึ่งนับเป็น “ไม่ระบุ” สัดส่วนกลุ่มอายุและเพศจึงคิดจากเคสทั้งหมด รวมกลุ่มไม่ระบุ <span class="en">Age and sex contain some 0/blank values counted as "not specified"; shares are of all cases including them.</span></p>
+          <p>“ไม่ได้นำส่ง / ไม่มีบันทึก” รวมทั้งเคสที่ไม่ได้นำส่งจริงและเคสที่ไม่ได้กรอกชื่อโรงพยาบาล แยกจากกันไม่ได้ในไฟล์นี้ <span class="en">"Not transported / not recorded" mixes true non-transports with missing hospital names; the file cannot separate them.</span></p>
+          <p>เขตจตุจักร บางกอกใหญ่ บางซื่อ บางบอน วังทองหลาง อยู่สองโซน แต่ละโซนนับเฉพาะแขวงของตัวเอง <span class="en">Five districts belong to two zones; each zone counts only its own subdistricts.</span></p>
+          <p>กลุ่มหน่วย (เอราวัณ / โรงพยาบาล / มูลนิธิและกู้ชีพ) จัดจากชื่อหน่วย ไม่มีคอลัมน์นี้ในไฟล์ <span class="en">Unit groups (Erawan / hospital / foundation) are derived from unit names; there is no such column in the file.</span></p>
+          <p>ชื่ออาการของรหัส 1–26 มาจากรายการรหัสที่ศูนย์เอราวัณให้มา ไฟล์ไม่มีชื่อหรือเลขประจำตัวผู้ป่วย <span class="en">Code names 1–26 come from the Erawan code list. The file contains no patient names or IDs.</span></p>
         </div>
       </details>
     </div>

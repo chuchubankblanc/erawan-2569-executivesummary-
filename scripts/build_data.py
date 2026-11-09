@@ -34,7 +34,7 @@ COLS = {
     'hosp': 'นำส่งห้องฉุกเฉินโรงพยาบาล',
 }
 LEVEL = {'BLS': 'Basic', 'ALS': 'Advance', 'ML': 'ML', 'CLS': 'CLS', 'FR': 'FR', 'ERB': 'ERB'}
-CPR = {'Yes': 'CPR', 'Yes,AED/DF': 'CPR + AED/DF', 'AED/DF': 'AED/DF อย่างเดียว', 'No': 'ไม่ได้ทำ (No)'}
+CPR = {'Yes': 'CPR', 'Yes,AED/DF': 'AED/DF', 'AED/DF': 'AED/DF', 'No': 'ไม่ได้ทำ (No)'}  # รวมทุกเคสที่ใช้ AED/DF (มีหรือไม่มี CPR)
 ERAWAN = 'ศูนย์เอราวัณ'
 
 
@@ -239,7 +239,7 @@ def main():
             traits[(z, d, lv, org, k, v)] += 1
         # ตัวชี้วัดสำหรับ benchmark รายหน่วย / รายโรงพยาบาล
         flags = {'n': 1, 'found': dims['outcome'] == 'พบเหตุ', 'transported': dims['hosp'] != 'ไม่ได้นำส่ง / ไม่มีบันทึก',
-                 'old': dims['age'] == 'ผู้สูงอายุ', 'cpr': cpr in ('CPR', 'CPR + AED/DF', 'AED/DF อย่างเดียว'),
+                 'old': dims['age'] == 'ผู้สูงอายุ', 'cpr': cpr in ('CPR', 'AED/DF'),
                  'dead': dims['care'] == 'เสียชีวิต ณ จุดเกิดเหตุ', 'red': clean(r['color']) == 'แดง', 'erawan': ERAWAN in u}
         # แผนที่: หน่วย x พื้นที่เกิดเหตุ และรหัสสี x พื้นที่เกิดเหตุ
         unitmap[(d, dims['tambon'], u, lv)] += 1
