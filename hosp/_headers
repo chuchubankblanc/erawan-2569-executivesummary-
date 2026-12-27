@@ -1,0 +1,6 @@
+# ไม่ให้ search engine เก็บหน้า และไม่ให้ cache ไฟล์ข้อมูลไว้กลางทาง
+/*
+  X-Robots-Tag: noindex, nofollow
+  Referrer-Policy: same-origin
+/data/*
+  Cache-Control: private, no-store

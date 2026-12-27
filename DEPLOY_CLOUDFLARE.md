@@ -51,3 +51,13 @@ Cloudflare Zero Trust แผนฟรีรองรับได้ถึง 50 
 - `docs/.assetsignore` ไม่เอาหน้า Executive Summary (`index.html`, `data/`) ขึ้น Cloudflare
 - `docs/_redirects` ลิงก์ที่ไม่มี `/bls` จะถูกพาไป `/bls/`
 - ลิงก์ที่แจก: `https://erawan-2569-data.chaithawat-emer-work.workers.dev/bls/`
+
+## Worker `erawan-2569-hosp` (หน้าการนำส่งโรงพยาบาล · เฉพาะศูนย์เอราวัณ)
+
+- ไฟล์หน้าเว็บอยู่ในโฟลเดอร์ `hosp/` (แยกจาก `docs/` ที่ Worker BLS ใช้ หน้า BLS จึงมองไม่เห็นหน้านี้)
+- สร้างข้อมูล: `python scripts/build_hosp.py <โฟลเดอร์ไฟล์รายเดือน .xlsx>` แล้ว `python scripts/build_site.py --page hosp`
+- ชื่อ รพ. รวมด้วย `config/hospital_map.csv` และแบ่งประเภทด้วย `config/hospital_types.csv`
+- Cloudflare: Create application → Import a repository → repo นี้ branch `main`
+  - Project name `erawan-2569-hosp` · Build command เว้นว่าง · Deploy command `npx wrangler deploy --config wrangler.hosp.jsonc`
+- Access: สร้าง policy ใหม่ (Include → Emails รายคน) แยกจาก policy ของ BLS แล้วผูกกับ Worker นี้ · Login method ใช้ One-time PIN
+- ถ้า GitHub Pages ตั้ง Source เป็นราก repo หน้า `hosp/` จะเปิดได้โดยไม่ login ให้ตั้งเป็น `/docs` หรือ None

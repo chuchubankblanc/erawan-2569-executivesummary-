@@ -25,6 +25,9 @@ PAGES = {
     'bls': {'src': (('style.css', 'bls_style.css'), 'bls_body.html', 'bls_app.js'), 'out': 'docs/bls/index.html', 'assets': '../assets/',
             'title': 'สรุปการบันทึกข้อมูลมูลนิธิ 2569', 'artifact': 'build/bls_artifact_index.html',
             'ids': ['fields', 'errors', 'levels', 'meta', 'geo', 'keying', 'examples']},
+    'hosp': {'src': (('style.css', 'hosp_style.css'), 'hosp_body.html', 'hosp_app.js'), 'out': 'hosp/index.html', 'assets': 'assets/',
+             'title': 'การนำส่งโรงพยาบาล ปีงบประมาณ 2569', 'artifact': 'build/hosp_artifact_index.html',
+             'ids': ['hosp', 'meta', 'geo']},
 }
 
 

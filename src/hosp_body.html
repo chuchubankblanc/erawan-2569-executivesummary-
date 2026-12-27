@@ -1,0 +1,143 @@
+<div class="zx hx" id="zx">
+  <aside class="zx-side" aria-label="เลือกโรงพยาบาล">
+    <div class="zx-brand">การนำส่งโรงพยาบาล<small>ปีงบประมาณ 2569 · ศูนย์เอราวัณ</small></div>
+    <div>
+      <p class="zx-lab">ประเภทโรงพยาบาล</p>
+      <div class="zx-list" id="hx-types" data-source="hosp"></div>
+    </div>
+    <div class="hx-pick">
+      <p class="zx-lab">โรงพยาบาล</p>
+      <input class="hx-search" id="hx-search" type="search" placeholder="พิมพ์ชื่อโรงพยาบาล" aria-label="ค้นหาโรงพยาบาล">
+      <div class="zx-list hx-hlist" id="hx-hosps" data-source="hosp"></div>
+    </div>
+    <div class="zx-foot">เคสที่ศูนย์เอราวัณสั่งการและมีชื่อโรงพยาบาลที่นำส่ง · ต.ค. 68 – ก.ย. 69 · ทุกหน่วย (รถศูนย์เอราวัณ รถโรงพยาบาล มูลนิธิ/กู้ชีพ)</div>
+  </aside>
+
+  <main class="zx-main">
+    <header class="zx-report">
+      <img class="zx-logo" src="{{LOGO}}" alt="ตราศูนย์บริการการแพทย์ฉุกเฉินกรุงเทพมหานคร (ศูนย์เอราวัณ)" width="104" height="111">
+      <h1>ข้อมูลการนำส่งโรงพยาบาล ประจำปีงบประมาณ 2569<span id="hx-title" data-source="hosp">—</span></h1>
+      <p id="hx-scope" data-source="hosp meta">—</p>
+      <button class="hx-print" id="hx-print" type="button">พิมพ์ / บันทึกเป็น PDF</button>
+    </header>
+
+    <div class="zx-grid">
+      <section class="zx-box zx-t1 zx-c7" data-source="hosp" aria-labelledby="hx-sum-h">
+        <span class="zx-role">สรุปผู้บริหาร</span>
+        <h2 id="hx-sum-h">สรุปการนำส่ง</h2>
+        <ul class="zx-sum" id="hx-sum"></ul>
+      </section>
+      <div class="zx-c5 hx-kpis" id="hx-kpis" data-source="hosp"></div>
+    </div>
+
+    <p class="zx-sec">จำนวนเคสรายเดือน</p>
+    <div class="zx-grid">
+      <section class="zx-box zx-t2 zx-c12" data-source="hosp" aria-labelledby="hx-month-h">
+        <span class="zx-role">ปริมาณงาน</span>
+        <h2 id="hx-month-h">เคสที่นำส่งในแต่ละเดือน</h2>
+        <div class="hx-cols" id="hx-month"></div>
+        <p class="zx-note" id="hx-month-note"></p>
+      </section>
+    </div>
+
+    <p class="zx-sec">เป็นเคสอะไร และรุนแรงแค่ไหน</p>
+    <div class="zx-grid">
+      <section class="zx-box zx-t2 zx-c7" data-source="hosp meta" aria-labelledby="hx-code-h">
+        <span class="zx-role">ประเภทเคส</span>
+        <h2 id="hx-code-h">รหัสอาการที่นำส่งมากที่สุด 10 อันดับ</h2>
+        <div class="zx-legend" id="hx-code-leg"></div>
+        <div class="zx-rows hx-codes" id="hx-codes"></div>
+        <p class="zx-note">แท่งแบ่งตามรหัสสีความรุนแรงที่คัดกรองตอนรับแจ้ง</p>
+      </section>
+      <div class="zx-c5 hx-stack">
+        <section class="zx-box zx-t3 zx-tr" data-source="hosp" aria-labelledby="hx-color-h">
+          <h2 id="hx-color-h">รหัสสีความรุนแรง</h2>
+          <div class="hx-bar" id="hx-color"></div>
+          <div class="hx-legrows" id="hx-color-leg"></div>
+        </section>
+        <section class="zx-box zx-t3 zx-tg" data-source="hosp" aria-labelledby="hx-acc-h">
+          <h2 id="hx-acc-h">อุบัติเหตุ / บาดเจ็บ เทียบ เจ็บป่วย</h2>
+          <div class="hx-bar" id="hx-acc"></div>
+          <div class="hx-legrows" id="hx-acc-leg"></div>
+          <p class="zx-note">อุบัติเหตุ/บาดเจ็บ = รหัส 3, 21, 22, 23, 24, 25 · ที่เหลือนับเป็นเจ็บป่วย</p>
+        </section>
+      </div>
+    </div>
+
+    <p class="zx-sec">ผู้ป่วย และการทำ CPR</p>
+    <div class="zx-grid">
+      <section class="zx-box zx-t3 zx-c4" data-source="hosp" aria-labelledby="hx-age-h">
+        <h2 id="hx-age-h">กลุ่มอายุ</h2>
+        <div class="zx-rows" id="hx-age"></div>
+      </section>
+      <section class="zx-box zx-t3 zx-tb zx-c4" data-source="hosp" aria-labelledby="hx-sex-h">
+        <h2 id="hx-sex-h">เพศ</h2>
+        <div class="hx-bar" id="hx-sex"></div>
+        <div class="hx-legrows" id="hx-sex-leg"></div>
+      </section>
+      <section class="zx-box zx-t3 zx-tr zx-c4" data-source="hosp" aria-labelledby="hx-cpr-h">
+        <h2 id="hx-cpr-h">CPR / AED ก่อนถึงโรงพยาบาล</h2>
+        <div class="hx-big" id="hx-cpr-big"></div>
+        <div class="zx-rows" id="hx-cpr"></div>
+      </section>
+    </div>
+
+    <p class="zx-sec">มาจากไหน และใครนำส่ง</p>
+    <div class="zx-grid">
+      <section class="zx-box zx-t2 zx-c7" data-source="hosp geo" aria-labelledby="hx-map-h">
+        <span class="zx-role">พื้นที่เกิดเหตุ</span>
+        <h2 id="hx-map-h">เขตที่เกิดเหตุของผู้ป่วยที่นำส่ง</h2>
+        <div class="hx-mapwrap"><svg id="hx-map" role="img" aria-label="แผนที่เขตในกรุงเทพมหานคร ระบายสีตามจำนวนเคส"></svg><div class="hx-topd" id="hx-topd"></div></div>
+        <p class="zx-note" id="hx-map-note"></p>
+      </section>
+      <div class="zx-c5 hx-stack">
+        <section class="zx-box zx-t3 zx-c12" data-source="hosp" aria-labelledby="hx-lvl-h">
+          <h2 id="hx-lvl-h">ระดับหน่วยที่นำส่ง</h2>
+          <div class="hx-bar" id="hx-lvl"></div>
+          <div class="hx-legrows" id="hx-lvl-leg"></div>
+        </section>
+        <section class="zx-box zx-t3 zx-ts zx-c12" data-source="hosp" aria-labelledby="hx-org-h">
+          <h2 id="hx-org-h">หน่วยงานที่นำส่ง</h2>
+          <div class="hx-bar" id="hx-org"></div>
+          <div class="hx-legrows" id="hx-org-leg"></div>
+        </section>
+      </div>
+      <section class="zx-box zx-t2 zx-c12" data-source="hosp" aria-labelledby="hx-unit-h">
+        <h2 id="hx-unit-h">หน่วยที่นำส่งมากที่สุด 10 อันดับ</h2>
+        <div class="zx-rows" id="hx-units"></div>
+      </section>
+    </div>
+
+    <p class="zx-sec hx-noprint">อันดับโรงพยาบาลตามประเภท</p>
+    <div class="zx-grid hx-noprint">
+      <section class="zx-box zx-t2 zx-c12" data-source="hosp" aria-labelledby="hx-rank-h">
+        <span class="zx-role">เทียบกัน</span>
+        <h2 id="hx-rank-h">อันดับโรงพยาบาล</h2>
+        <div class="hx-ctrl">
+          <div class="zx-chips" id="hx-rk-type" role="group" aria-label="ประเภทโรงพยาบาล"></div>
+          <div class="zx-chips" id="hx-rk-met" role="group" aria-label="เกณฑ์จัดอันดับ"></div>
+          <div class="zx-chips" id="hx-rk-top" role="group" aria-label="จำนวนอันดับ"></div>
+        </div>
+        <ol class="hx-rank" id="hx-rank"></ol>
+        <p class="zx-note">กดชื่อโรงพยาบาลเพื่อดูสรุปของโรงพยาบาลนั้น</p>
+      </section>
+    </div>
+
+    <details class="zx-box zx-t4" data-source="meta">
+      <summary>ที่มาของข้อมูลและนิยาม</summary>
+      <div class="zx-body">
+        <p>ข้อมูลจากระบบบันทึกของศูนย์เอราวัณ ปีงบประมาณ 2569 (1 ต.ค. 68 – 30 ก.ย. 69) แท็บ "มีข้อมูลการนำส่ง" เป็นข้อมูลหลัก ส่วนเพศและการทำ CPR ดึงจากแท็บข้อมูลผู้ป่วยด้วยเลขปฏิบัติการ เคสที่ดึงไม่ได้แสดงเป็น "ไม่มีข้อมูล"</p>
+        <table id="hx-steps"></table>
+        <dl>
+          <dt>1 เคส</dt><dd>1 เลขปฏิบัติการ ถ้าเลขซ้ำใช้แถวที่กรอกข้อมูลครบที่สุด</dd>
+          <dt>ชื่อโรงพยาบาล</dt><dd>รวมชื่อที่สะกดต่างกันเป็นโรงพยาบาลเดียว (เช่น "รพ.ราชวิถี" "ร.พ.ราชวิถี" "โรงพยาบาลราชวิถี") ถ้าโรงพยาบาลเปลี่ยนชื่อ ใช้ชื่อปัจจุบัน</dd>
+          <dt>ประเภทโรงพยาบาล</dt><dd>รัฐ ในสำนักการแพทย์ = โรงพยาบาลสังกัดสำนักการแพทย์ กทม. · รัฐ นอกสำนักการแพทย์ = โรงพยาบาลรัฐอื่น (มหาวิทยาลัย กระทรวงสาธารณสุข ทหาร ตำรวจ) · เอกชน = โรงพยาบาลเอกชนใน กทม. · นอก กทม. = โรงพยาบาลในจังหวัดปริมณฑลและจังหวัดอื่น</dd>
+          <dt>ระดับหน่วย</dt><dd>ALS = Advance · BLS = Basic · ML · อื่นๆ = CLS, FR, ERB</dd>
+          <dt>CPR / AED</dt><dd>CPR อย่างเดียว · ใช้ AED/DF (มีหรือไม่มี CPR) · ไม่ได้ทำ</dd>
+          <dt>กลุ่มอายุ</dt><dd>เด็ก = ต่ำกว่า 15 ปี · ผู้ใหญ่ = 15–59 ปี · ผู้สูงอายุ = 60 ปีขึ้นไป · อายุ 0 หรือว่าง = ไม่ระบุ</dd>
+        </dl>
+      </div>
+    </details>
+  </main>
+  <div class="zt" id="zx-tip" hidden></div>
+</div>
