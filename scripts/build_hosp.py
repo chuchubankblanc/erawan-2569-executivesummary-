@@ -64,6 +64,8 @@ def main():
 
     hmap = {r['sheet2_name']: r['hosp'] for r in csv.DictReader(open(ROOT / 'config' / 'hospital_map.csv', encoding='utf-8'))}
     htype = {r['hosp']: r for r in csv.DictReader(open(ROOT / 'config' / 'hospital_types.csv', encoding='utf-8'))}
+    cpath = ROOT / 'config' / 'hospital_coords.csv'   # พิกัด รพ. จากไฟล์ที่ศูนย์เอราวัณให้มา (ใช้เทียบ รพ. ในรัศมี)
+    coords = {r['hosp']: (float(r['lat']), float(r['lon'])) for r in csv.DictReader(open(cpath, encoding='utf-8'))} if cpath.exists() else {}
 
     df, s1 = load(a.folder)
     steps = [('แถวในแท็บข้อมูลหลัก (Sheet2) 12 เดือน', len(df))]
@@ -86,7 +88,9 @@ def main():
     df = df.join(s1, on='เลขปฏิบัติการ', rsuffix='_s1')
     linked = int(df['sex'].notna().sum())
 
+    # แยก 2 ชุด: เคสที่ทำ CPR/AED (แถบ "เคส CPR") และเคสอื่นทั้งหมด (หน้าหลัก ไม่รวมเหตุ CPR)
     H = defaultdict(lambda: defaultdict(Counter))
+    HC = defaultdict(lambda: defaultdict(Counter))
     TOT = defaultdict(Counter)
     rows = df.to_dict('records')
     for r in rows:
@@ -105,12 +109,14 @@ def main():
         dims = {'month': r['dtp'].strftime('%Y-%m'), 'lvl': lv, 'color': color, 'code': code, 'cc': f'{code}|{color}',
                 'age': age, 'sex': sex, 'cprd': cpr, 'org': group_of(u), 'unit': u.replace('ศูนย์บริการการแพทย์ฉุกเฉินกรุงเทพมหานคร (ศูนย์เอราวัณ)', 'ศูนย์เอราวัณ'),
                 'dist': dist}
+        bucket = HC if cpr in ('CPR', 'AED/DF') else H
         for k, v in dims.items():
-            H[h][k][v] += 1
+            bucket[h][k][v] += 1
             TOT[k][v] += 1
 
-    recs = []
-    for h, d in H.items():
+    def records(B):
+      recs = []
+      for h, d in B.items():
         n = sum(d['lvl'].values())
         t = htype.get(h, {})
         recs.append({
@@ -119,15 +125,19 @@ def main():
             'erawan': d['org']['ศูนย์เอราวัณ'],
             **{k: dict(v.most_common(40 if k == 'unit' else None)) for k, v in d.items()},
             'units_total': len(d['unit']),
+            **({'lat': coords[h][0], 'lon': coords[h][1]} if h in coords else {}),
         })
-    recs.sort(key=lambda r: -r['n'])
+      recs.sort(key=lambda r: -r['n'])
+      return recs
+
+    recs, crecs = records(H), records(HC)
     missing = sorted({r['hosp'] for r in recs if r['type'] == 'ไม่ระบุ'})
     if missing:
         print('รพ. ที่ยังไม่มีประเภทใน config/hospital_types.csv:', missing)
     meta = {'steps': [{'step': s, 'n': n} for s, n in steps], 'linked_s1': linked, 'types': TYPES,
-            'total': {k: dict(v) for k, v in TOT.items()}, 'hospitals': len(recs),
+            'total': {k: dict(v) for k, v in TOT.items()}, 'hospitals': len(recs), 'cpr_cases': sum(r['n'] for r in crecs),
             'codes': {r['code']: r['name'] for r in csv.DictReader(open(ROOT / 'config' / 'symptom_codes.csv', encoding='utf-8'))}}
-    for name, obj in (('hosp', recs), ('meta', meta)):
+    for name, obj in (('hosp', recs), ('cpr', crecs), ('meta', meta)):
         (out / f'{name}.json').write_text(json.dumps(obj, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     geo = ROOT / 'docs' / 'data' / 'geo.json'
     (out / 'geo.json').write_text(geo.read_text(encoding='utf-8'), encoding='utf-8')

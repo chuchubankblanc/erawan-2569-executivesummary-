@@ -105,3 +105,40 @@
   .zx.hx .zx-c4 { grid-column: span 4; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* เทียบ รพ. ในรัศมี */
+.hx-near { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+#hx-near-map { width: 100%; height: auto; display: block; background: color-mix(in srgb, var(--color-fg) 3%, var(--color-bg)); border-radius: 14px; }
+#hx-near-map path { fill: color-mix(in srgb, var(--color-fg) 6%, var(--color-bg)); stroke: var(--color-panel); stroke-width: .7; }
+#hx-near-map .ring { fill: color-mix(in srgb, var(--gold) 14%, transparent); stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 5 4; }
+#hx-near-map .dot { stroke: var(--color-panel); stroke-width: 1.2; }
+#hx-near-map .me { stroke: var(--color-fg); stroke-width: 2.2; }
+#hx-near-map text { font-size: 10px; fill: var(--color-fg); paint-order: stroke; stroke: var(--color-panel); stroke-width: 3px; }
+.hx-ntbl td { white-space: nowrap; padding: .4rem .55rem; }
+.hx-ntbl th { padding: .5rem .55rem; }
+.hx-near .zx-tbl { max-height: 34rem; }
+.hx-ntbl td:first-child i { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; margin-right: .45rem; }
+.hx-ntbl tr.me td { background: var(--tint-gold); font-weight: 600; }
+.hx-ntbl .sh { display: flex; align-items: center; gap: .45rem; justify-content: flex-end; }
+.hx-ntbl .sh span { display: block; height: .5rem; border-radius: 99px; background: var(--bar); min-width: 2px; max-width: 4rem; }
+.hx-ntbl td small { display: inline; margin-left: .3rem; }
+@media (max-width: 1100px) { .hx-near { grid-template-columns: minmax(0, 1fr); } #hx-near-map { max-width: 26rem; } }
+@media print { .zx.hx .hx-near { grid-template-columns: 14rem minmax(0, 1fr); } }
+.hx-sub { margin: .2rem 0 -.2rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.hx-other { margin-top: .4rem; padding-top: .55rem; border-top: 1px dashed color-mix(in srgb, var(--color-fg) 25%, transparent); display: flex; flex-direction: column; gap: .2rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.hx-other .h { font-weight: 600; color: var(--color-fg); }
+.hx-other div { display: flex; justify-content: space-between; gap: .5rem; }
+.hx-other b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--color-fg); }
+#hx-cpr-leg { grid-template-columns: minmax(0, 1fr); } #hx-cpr-leg span { flex: 1; }
+
+/* สลับชุดข้อมูล: หน้าหลัก (ไม่รวมเหตุ CPR) / เคส CPR */
+.zx.hx[data-mode="cpr"] [data-m="main"], .zx.hx[data-mode="main"] [data-m="cpr"] { display: none !important; }
+.zx.hx[data-mode="cpr"] { --g900: #4a1820; --bar: #b8323c; --canvas: color-mix(in srgb, #b8323c 5%, var(--color-bg)); }
+.zx.hx[data-mode="cpr"] .zx-report { background: linear-gradient(180deg, color-mix(in srgb, #b8323c 13%, var(--color-bg)), color-mix(in srgb, #e3b341 9%, var(--color-bg))); }
+.hx-go { align-self: flex-start; font: inherit; font-size: var(--cds-font-size-caption); padding: .35rem .9rem; border-radius: 99px; border: 1px solid var(--edge); background: var(--color-panel); cursor: pointer; }
+.hx-go:hover { border-color: var(--g600); }
+.hx-rank .ty { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-right: .4rem; }
+.hx-side { margin: .1rem 0 .35rem; }
+.hx-side { flex-wrap: nowrap; gap: .25rem; }
+.hx-side button { font-size: .72rem; padding: .2rem .5rem; white-space: nowrap; }
+.hx-sidetot { margin: 0 0 .3rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }

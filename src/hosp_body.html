@@ -2,6 +2,10 @@
   <aside class="zx-side" aria-label="เลือกโรงพยาบาล">
     <div class="zx-brand">การนำส่งโรงพยาบาล<small>ปีงบประมาณ 2569 · ศูนย์เอราวัณ</small></div>
     <div>
+      <p class="zx-lab">ชุดข้อมูล</p>
+      <div class="zx-list" id="hx-modes" data-source="hosp cpr"></div>
+    </div>
+    <div>
       <p class="zx-lab">ประเภทโรงพยาบาล</p>
       <div class="zx-list" id="hx-types" data-source="hosp"></div>
     </div>
@@ -30,6 +34,24 @@
       <div class="zx-c5 hx-kpis" id="hx-kpis" data-source="hosp"></div>
     </div>
 
+    <p class="zx-sec" data-m="main">เทียบกับโรงพยาบาลใกล้เคียง <small>วัดระยะเป็นเส้นตรงจากพิกัดโรงพยาบาล</small></p>
+    <div class="zx-grid" data-m="main">
+      <section class="zx-box zx-t2 zx-c12" data-source="hosp geo" aria-labelledby="hx-near-h">
+        <span class="zx-role">เทียบในรัศมี</span>
+        <h2 id="hx-near-h">โรงพยาบาลในรัศมี</h2>
+        <div class="zx-chips hx-noprint" id="hx-near-r" role="group" aria-label="รัศมี"></div>
+        <p class="hx-empty" id="hx-near-empty" hidden></p>
+        <div class="hx-near" id="hx-near-body">
+          <svg id="hx-near-map" role="img" aria-label="แผนที่ตำแหน่งโรงพยาบาลในรัศมี"></svg>
+          <div class="zx-tbl"><table class="hx-ntbl">
+            <thead><tr><th>โรงพยาบาล</th><th>ระยะ</th><th>เคสที่รับ</th><th>ส่วนแบ่ง</th><th>รหัสสีแดง</th><th>นำส่งโดย ALS</th><th>CPR/AED</th></tr></thead>
+            <tbody id="hx-near-rows"></tbody>
+          </table></div>
+        </div>
+        <p class="zx-note" id="hx-near-note"></p>
+      </section>
+    </div>
+
     <p class="zx-sec">จำนวนเคสรายเดือน</p>
     <div class="zx-grid">
       <section class="zx-box zx-t2 zx-c12" data-source="hosp" aria-labelledby="hx-month-h">
@@ -40,8 +62,8 @@
       </section>
     </div>
 
-    <p class="zx-sec">เป็นเคสอะไร และรุนแรงแค่ไหน</p>
-    <div class="zx-grid">
+    <p class="zx-sec" data-m="main">เป็นเคสอะไร และรุนแรงแค่ไหน</p>
+    <div class="zx-grid" data-m="main">
       <section class="zx-box zx-t2 zx-c7" data-source="hosp meta" aria-labelledby="hx-code-h">
         <span class="zx-role">ประเภทเคส</span>
         <h2 id="hx-code-h">รหัสอาการที่นำส่งมากที่สุด 10 อันดับ</h2>
@@ -64,7 +86,7 @@
       </div>
     </div>
 
-    <p class="zx-sec">ผู้ป่วย และการทำ CPR</p>
+    <p class="zx-sec" id="hx-pat-sec">ผู้ป่วย</p>
     <div class="zx-grid">
       <section class="zx-box zx-t3 zx-c4" data-source="hosp" aria-labelledby="hx-age-h">
         <h2 id="hx-age-h">กลุ่มอายุ</h2>
@@ -75,10 +97,17 @@
         <div class="hx-bar" id="hx-sex"></div>
         <div class="hx-legrows" id="hx-sex-leg"></div>
       </section>
-      <section class="zx-box zx-t3 zx-tr zx-c4" data-source="hosp" aria-labelledby="hx-cpr-h">
-        <h2 id="hx-cpr-h">CPR / AED ก่อนถึงโรงพยาบาล</h2>
+      <section class="zx-box zx-t3 zx-tr zx-c4" data-m="cpr" data-source="cpr" aria-labelledby="hx-cpr-h">
+        <h2 id="hx-cpr-h">CPR อย่างเดียว เทียบ ใช้ AED</h2>
         <div class="hx-big" id="hx-cpr-big"></div>
-        <div class="zx-rows" id="hx-cpr"></div>
+        <div class="hx-bar" id="hx-cpr"></div>
+        <div class="hx-legrows" id="hx-cpr-leg"></div>
+      </section>
+      <section class="zx-box zx-t3 zx-ts zx-c4" data-m="main" data-source="hosp cpr" aria-labelledby="hx-ex-h">
+        <h2 id="hx-ex-h">หน้านี้ไม่รวมเหตุ CPR</h2>
+        <div class="hx-big" id="hx-ex-big"></div>
+        <button class="hx-go hx-noprint" id="hx-go-cpr" type="button">ดูแถบเคส CPR / AED</button>
+        <div class="hx-other" id="hx-cpr-other"></div>
       </section>
     </div>
 
@@ -108,8 +137,19 @@
       </section>
     </div>
 
-    <p class="zx-sec hx-noprint">อันดับโรงพยาบาลตามประเภท</p>
-    <div class="zx-grid hx-noprint">
+    <p class="zx-sec hx-noprint" data-m="cpr">อันดับโรงพยาบาลที่รับเคส CPR / AED <small>ทุกสังกัดรวมกัน</small></p>
+    <div class="zx-grid hx-noprint" data-m="cpr">
+      <section class="zx-box zx-t2 zx-c12" data-source="cpr" aria-labelledby="hx-crank-h">
+        <span class="zx-role">เทียบกัน</span>
+        <h2 id="hx-crank-h">อันดับโรงพยาบาลที่รับเคส CPR / AED</h2>
+        <div class="zx-chips" id="hx-crk" role="group" aria-label="เลือกอันดับ"></div>
+        <ol class="hx-rank" id="hx-crank"></ol>
+        <p class="zx-note" id="hx-crank-note"></p>
+      </section>
+    </div>
+
+    <p class="zx-sec hx-noprint" data-m="main">อันดับโรงพยาบาลตามประเภท</p>
+    <div class="zx-grid hx-noprint" data-m="main">
       <section class="zx-box zx-t2 zx-c12" data-source="hosp" aria-labelledby="hx-rank-h">
         <span class="zx-role">เทียบกัน</span>
         <h2 id="hx-rank-h">อันดับโรงพยาบาล</h2>
@@ -133,7 +173,7 @@
           <dt>ชื่อโรงพยาบาล</dt><dd>รวมชื่อที่สะกดต่างกันเป็นโรงพยาบาลเดียว (เช่น "รพ.ราชวิถี" "ร.พ.ราชวิถี" "โรงพยาบาลราชวิถี") ถ้าโรงพยาบาลเปลี่ยนชื่อ ใช้ชื่อปัจจุบัน</dd>
           <dt>ประเภทโรงพยาบาล</dt><dd>รัฐ ในสำนักการแพทย์ = โรงพยาบาลสังกัดสำนักการแพทย์ กทม. · รัฐ นอกสำนักการแพทย์ = โรงพยาบาลรัฐอื่น (มหาวิทยาลัย กระทรวงสาธารณสุข ทหาร ตำรวจ) · เอกชน = โรงพยาบาลเอกชนใน กทม. · นอก กทม. = โรงพยาบาลในจังหวัดปริมณฑลและจังหวัดอื่น</dd>
           <dt>ระดับหน่วย</dt><dd>ALS = Advance · BLS = Basic · ML · อื่นๆ = CLS, FR, ERB</dd>
-          <dt>CPR / AED</dt><dd>CPR อย่างเดียว · ใช้ AED/DF (มีหรือไม่มี CPR) · ไม่ได้ทำ</dd>
+          <dt>CPR / AED</dt><dd>หน้าหลักไม่รวมเคสที่ทำ CPR / AED ก่อนถึงโรงพยาบาล ซึ่งแยกไปอยู่ในแถบ "เคส CPR / AED" · นับเฉพาะเคสที่ทำ CPR อย่างเดียว หรือใช้ AED/DF (มีหรือไม่มี CPR) ร่วมด้วย · เคสที่บันทึกว่า "ไม่ได้ทำ" คือผู้ป่วยมีชีพจร ไม่จำเป็นต้องทำ CPR แยกแสดงต่างหาก ไม่นับเป็นเคสที่ควรทำแต่ไม่ได้ทำ</dd>
           <dt>กลุ่มอายุ</dt><dd>เด็ก = ต่ำกว่า 15 ปี · ผู้ใหญ่ = 15–59 ปี · ผู้สูงอายุ = 60 ปีขึ้นไป · อายุ 0 หรือว่าง = ไม่ระบุ</dd>
         </dl>
       </div>
